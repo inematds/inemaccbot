@@ -294,6 +294,7 @@ export class Worker {
 
     const runner = this.opts.runners[ctx.perfil.motor];
     if (!runner) throw new Error(`motor desconhecido: ${ctx.perfil.motor}`);
+    this.registrarPerfil(job, runner, ctx);
     const exec = runner.iniciar(ctx);
     // Mesma razão de `rodarFuncao`: nunca ressuscitar uma entrada que `bater()`
     // já removeu.
@@ -314,6 +315,27 @@ export class Worker {
       return saida;
     } finally {
       await exec.limpar();
+    }
+  }
+
+  /**
+   * Grava no job o modelo e a versão da CLI que vão rodar de fato. É o elo que
+   * faltava entre "trocou o modelos.env / atualizou a CLI" e "começou a falhar".
+   * Registro nunca derruba o job: qualquer erro aqui vira só uma linha de log.
+   */
+  private registrarPerfil(job: Job, runner: Runner, ctx: ContextoExecucao): void {
+    const log = this.opts.log ?? ((): void => {});
+    try {
+      const ef = runner.perfilEfetivo?.(ctx) ?? { modelo: null, versao: null };
+      this.fila.registrarPerfilEfetivo(job.id, {
+        motor: ctx.perfil.motor,
+        modelo: ef.modelo,
+        esforco: ctx.perfil.esforco ?? null,
+        versao: ef.versao,
+      });
+      log(`[job ${job.id}] efetivo: motor=${ctx.perfil.motor} modelo=${ef.modelo ?? '-'} esforco=${ctx.perfil.esforco ?? '-'} cli=${ef.versao ?? '-'}`);
+    } catch (e) {
+      log(`[job ${job.id}] não consegui gravar o perfil efetivo: ${(e as Error).message}`);
     }
   }
 

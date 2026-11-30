@@ -1,9 +1,41 @@
 // Runner do motor `claude`. Único lugar do sistema que conhece a CLI do Claude.
 // Trocar de motor = escrever outro arquivo como este e registrá-lo em RUNNERS.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 
 import { ehNivel, nivel } from '../modelos.js';
-import { RUNNERS, type ContextoExecucao, type Execucao, type Runner } from './runner.js';
+import { RUNNERS, type ContextoExecucao, type Execucao, type PerfilEfetivo, type Runner } from './runner.js';
+
+/** O valor de `--model` numa lista de argumentos, ou `null` se não houver. */
+export function modeloDosArgs(args: string[]): string | null {
+  const i = args.indexOf('--model');
+  return i >= 0 && i + 1 < args.length ? args[i + 1] : null;
+}
+
+/**
+ * Cache da versão da CLI por binário. Rodar `--version` a cada job custaria um
+ * processo por job; dez minutos bastam para que uma atualização da CLI apareça
+ * nos jobs logo depois dela.
+ */
+const VERSAO_TTL_MS = 10 * 60 * 1000;
+const cacheVersao = new Map<string, { versao: string | null; em: number }>();
+
+export function versaoCli(binario: string, agoraMs: number = Date.now()): string | null {
+  const c = cacheVersao.get(binario);
+  if (c && agoraMs - c.em < VERSAO_TTL_MS) return c.versao;
+  let versao: string | null = null;
+  try {
+    const saida = execFileSync(binario, ['--version'], {
+      timeout: 5_000,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    versao = saida.trim().split('\n')[0]?.slice(0, 80) || null;
+  } catch {
+    versao = null; // binário ausente/lento: não pode atrasar nem derrubar o job
+  }
+  cacheVersao.set(binario, { versao, em: agoraMs });
+  return versao;
+}
 
 /**
  * Traduz o perfil de execução nas flags da CLI. Função pura de propósito: é o
@@ -52,6 +84,11 @@ export interface OpcoesClaudeRunner {
    * que não seja o `claude` (que não existe no ambiente de teste). */
   montarArgs?: (ctx: ContextoExecucao) => string[];
   limiteSaidaBytes?: number;
+  /**
+   * Modelo que a CLI usa quando nenhum `--model` é passado (o codex sem mapa
+   * cai no `model` do `~/.codex/config.toml`). Só para REGISTRO.
+   */
+  modeloPadrao?: () => string | null;
 }
 
 export class ClaudeRunner implements Runner {
@@ -59,12 +96,21 @@ export class ClaudeRunner implements Runner {
   private readonly binario: string;
   private readonly montarArgs: (ctx: ContextoExecucao) => string[];
   private readonly limiteSaida: number;
+  private readonly modeloPadrao: () => string | null;
 
   constructor(opts: OpcoesClaudeRunner | string = {}) {
     const o = typeof opts === 'string' ? { binario: opts } : opts;
     this.binario = o.binario ?? 'claude';
     this.montarArgs = o.montarArgs ?? argumentosClaude;
     this.limiteSaida = o.limiteSaidaBytes ?? LIMITE_SAIDA_BYTES;
+    this.modeloPadrao = o.modeloPadrao ?? (() => null);
+  }
+
+  /** Lê o `--model` dos MESMOS argumentos que `iniciar` vai passar. */
+  perfilEfetivo(ctx: ContextoExecucao): PerfilEfetivo {
+    let modelo: string | null = null;
+    try { modelo = modeloDosArgs(this.montarArgs(ctx)) ?? this.modeloPadrao(); } catch { /* registro não derruba job */ }
+    return { modelo, versao: versaoCli(this.binario) };
   }
 
   iniciar(ctx: ContextoExecucao): Execucao {

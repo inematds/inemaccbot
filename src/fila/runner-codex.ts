@@ -12,7 +12,28 @@
 // de motor para motor é só a tradução do perfil em flags — a função pura abaixo.
 //
 // Ver `docs/motor-codex.md`.
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
 import { ehNivel, nivel } from '../modelos.js';
+
+/**
+ * O `model` de primeiro nível do `~/.codex/config.toml` — é o que o codex usa
+ * quando nenhum `--model` é passado. Só para REGISTRO do perfil efetivo.
+ */
+export function modeloDoConfigCodex(
+  arquivo: string = join(homedir(), '.codex', 'config.toml'),
+): string | null {
+  try {
+    const texto = readFileSync(arquivo, 'utf-8');
+    // Só antes da primeira [seção]: `model` dentro de [profiles.x] não é o padrão.
+    const topo = texto.split(/^\s*\[/m)[0];
+    return topo.match(/^\s*model\s*=\s*"([^"]+)"/m)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
 import { ClaudeRunner } from './runner-claude.js';
 import { RUNNERS, type ContextoExecucao } from './runner.js';
 
@@ -92,7 +113,11 @@ export class CodexRunner extends ClaudeRunner {
    * mora em `~/.npm-global/bin`. Confiar no PATH aqui é repetir o C#77.
    */
   constructor(binario?: string) {
-    super({ binario: binario ?? 'codex', montarArgs: (ctx) => argumentosCodex(ctx) });
+    super({
+      binario: binario ?? 'codex',
+      montarArgs: (ctx) => argumentosCodex(ctx),
+      modeloPadrao: () => modeloDoConfigCodex(),
+    });
   }
 }
 

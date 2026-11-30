@@ -174,6 +174,23 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX idx_avaliacoes_fluxo ON avaliacoes (fluxo_id);
     `,
   },
+  {
+    version: 6,
+    nome: 'perfil-efetivo',
+    // O que RODOU, não o que foi pedido. `modelo` guarda o apelido do pedido
+    // (`topo`, `sonnet`) ou nada, e o apelido é resolvido na hora pelo
+    // `~/.config/inema/modelos.env` — trocar o arquivo mudava o modelo de todos
+    // os jobs seguintes sem deixar rastro ao lado das falhas. Estas colunas são
+    // gravadas pelo worker no início da execução do agente. `cli_versao` entra
+    // porque as regressões já vistas vieram da CLI (alias novo não reconhecido),
+    // não só do modelo. Jobs `function` não chamam modelo: ficam NULL.
+    sql: `
+      ALTER TABLE jobs ADD COLUMN motor_real   TEXT;
+      ALTER TABLE jobs ADD COLUMN modelo_real  TEXT;
+      ALTER TABLE jobs ADD COLUMN esforco_real TEXT;
+      ALTER TABLE jobs ADD COLUMN cli_versao   TEXT;
+    `,
+  },
 ];
 
 const SCHEMA_CONTROLE = `

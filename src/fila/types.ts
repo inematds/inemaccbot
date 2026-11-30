@@ -36,6 +36,16 @@ export interface Job {
   motor: string | null;
   modelo: string | null;
   esforco: string | null;
+  /**
+   * Perfil EFETIVO da execução (migration 6), gravado pelo worker ao iniciar o
+   * agente: o ID que foi passado à CLI depois de resolver o nível no
+   * `modelos.env`, e a versão da CLI. Opcionais no tipo porque jobs antigos e
+   * `kind=function` não têm.
+   */
+  motor_real?: string | null;
+  modelo_real?: string | null;
+  esforco_real?: string | null;
+  cli_versao?: string | null;
   resultado: string | null;
   erro: string | null;
   /** Quando o término foi notificado ao `chat_id`. NULL = ainda não avisamos. */

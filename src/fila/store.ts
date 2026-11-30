@@ -52,6 +52,20 @@ export class FilaSqlite {
     return job;
   }
 
+  /**
+   * Grava o perfil EFETIVO (migration 6): o que de fato rodou, depois de
+   * resolver nível e padrões. Sobrescreve a cada tentativa — vale a última,
+   * que é a que terminou em done/failed.
+   */
+  registrarPerfilEfetivo(
+    id: number,
+    p: { motor: string; modelo: string | null; esforco: string | null; versao: string | null },
+  ): void {
+    this.db
+      .prepare('UPDATE jobs SET motor_real = ?, modelo_real = ?, esforco_real = ?, cli_versao = ? WHERE id = ?')
+      .run(p.motor, p.modelo, p.esforco, p.versao, id);
+  }
+
   obter(id: number): Job | undefined {
     return this.db.prepare('SELECT * FROM jobs WHERE id = ?').get(id) as Job | undefined;
   }

@@ -8,6 +8,18 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.30.12 — 2026-11-30
+
+- **Cada job de agente grava o que RODOU, não só o que foi pedido** (Nei, 30/11/2026, item 1 do
+  histórico de autonomia por motor). Migration 6 acrescenta `motor_real`, `modelo_real`,
+  `esforco_real` e `cli_versao` em `jobs`. O worker preenche ao iniciar o agente: o ID passado em
+  `--model` depois de resolver o nível no `~/.config/inema/modelos.env`; no codex sem `--model`, o
+  `model` do `~/.codex/config.toml`; e a primeira linha do `--version` da CLI (cache de 10 min).
+  Antes, `modelo` guardava só o apelido (`topo`, `sonnet`) ou nada, e uma troca no `modelos.env` ou
+  uma CLI nova mudava todos os jobs seguintes sem rastro ao lado das falhas. Registro nunca derruba
+  o job. Jobs `function` e antigos ficam NULL. `src/fila/worker.ts`, `runner-claude.ts`,
+  `runner-codex.ts`, `store.ts`, `db/migrations.ts`; teste `src/fila/perfil-efetivo.test.ts`.
+
 ## 0.29.12 — 2026-11-20
 
 - **Aviso de fluxo de pedido que nasceu no v3 vai para o v3** (Nei, 20/11/2026: "este tipo de erro

@@ -59,9 +59,20 @@ export interface Execucao {
   limpar(): Promise<void>;
 }
 
+/** O que de fato vai rodar: ID do modelo passado à CLI e a versão da CLI. */
+export interface PerfilEfetivo {
+  modelo: string | null;
+  versao: string | null;
+}
+
 export interface Runner {
   nome: string;
   iniciar(ctx: ContextoExecucao): Execucao;
+  /**
+   * Opcional: diz qual modelo e qual versão da CLI esta execução vai usar, para
+   * o worker gravar no job (migration 6). Nunca lança — na dúvida, `null`.
+   */
+  perfilEfetivo?(ctx: ContextoExecucao): PerfilEfetivo;
 }
 
 export interface FakeRunnerOpts {
