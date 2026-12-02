@@ -1,3 +1,4 @@
+| 2026-12-02 | rodar.sh do eventos parou no container com `cp: option --update doesn't allow an argument` | base da imagem de node:22-bookworm (coreutils 9.1) para node:22-trixie (9.7) | infra |
 | 2026-12-02 | Chromium com janela (estúdio HeyGen) morria com SIGTRAP no container inema-motores | criar ~/.config do usuário na imagem antes dos volumes montarem subpastas (senão nasce root e o crashpad não grava) | infra |
 | 2026-11-21 | Os exemplos de código do guia alargavam a página no celular | Permitir que as colunas encolham e manter a rolagem das linhas longas dentro do bloco de código | prompt |
 | 2026-11-20 | falha do EV#187 (QA reprovou, pedido nascido no v3) foi só ao chat do inemaccbot e ao painel; o v3, de onde veio o pedido, não soube | `avisar` do fluxo marca pedido com origem do v3 no texto e o dreno espelha pelo `avisa-v3.sh`/`envia-v3-arquivo.sh` (0.29.12) | infra |

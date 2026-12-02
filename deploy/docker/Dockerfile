@@ -6,7 +6,8 @@
 # traz as ferramentas: Node 22, Python, ffmpeg, Xvfb, Chromium do Playwright,
 # Codex CLI e o supercronic (os timers). Claude Code NÃO existe aqui: o
 # `claude` do PATH é um aviso que falha (claude-desativado).
-FROM node:22-bookworm
+# Debian 13: coreutils 9.7 (os scripts usam `cp --update=none`, que o 9.1 do Debian 12 recusa).
+FROM node:22-trixie
 
 ARG UID=1001
 ARG GID=1001
