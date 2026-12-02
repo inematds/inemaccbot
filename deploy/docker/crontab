@@ -1,0 +1,38 @@
+# Timers do inema-motores (supercronic, fuso America/Sao_Paulo).
+# Cópia dos timers systemd da spark em 02/12/2026. Todos passam pelo
+# inema-timer, que só deixa rodar o grupo ligado em MOTORES_TIMERS.
+# Formato: min hora dia mês dia-da-semana  comando
+P=/home/nmaldaner/projetos
+
+# --- clima: eventosextremospub ---
+30 5 * * *      inema-timer clima clima24h-diario -- bash $P/eventosextremospub/auto/rodar.sh
+0 10 * * *      inema-timer clima previsao-dia -- bash -c 'exec bash $P/eventosextremospub/auto/rodar.sh "$(date +%F)" previsao'
+30 12 * * *     inema-timer clima clima-dia -- bash -c 'exec bash $P/eventosextremospub/auto/rodar.sh "$(date +%F)" dia'
+0 14 * * 1-6    inema-timer clima clima-alerta -- bash -c 'exec bash $P/eventosextremospub/auto/rodar.sh "$(date +%F)" alerta'
+0 14 * * 0      inema-timer clima clima-semana -- bash -c 'exec bash $P/eventosextremospub/auto/rodar.sh "$(date +%F)" semana'
+0 18 * * *      inema-timer clima clima-mundo -- bash -c 'exec bash $P/eventosextremospub/auto/rodar.sh "$(date +%F)" mundo'
+0 21 * * *      inema-timer clima clima-sul -- bash -c 'exec bash $P/eventosextremospub/auto/rodar.sh "$(date +%F)" sul'
+0 4 * * *       inema-timer clima clima-terremotos -- bash -c 'cd $P/eventosextremospub && FILA_ROTINA=1 exec bash auto/rodar.sh "$(date +%F)" terremotos'
+* * * * *       inema-timer clima clima-publicacoes -- python3 $P/eventosextremospub/auto/conferir-publicacoes.py --aplicar
+*/5 * * * *     inema-timer clima clima-sismo-alertas -- bash -c 'cd $P/eventosextremospub && FILA_ROTINA=1 exec python3 auto/sismos.py --vigiar'
+40 4 * * *      inema-timer clima limpa-videos -- bash -c 'cd $P/eventosextremospub && exec auto/limpa-videos.sh --aplicar'
+
+# --- radar: radar-viral (entrega ao x3) + os 5 nichos ---
+*/5 * * * *     inema-timer radar radar-viral -- python3 $P/radar-viral/radar.py publicar
+0 2 * * 1-5     inema-timer radar finviral-diario -- env RADAR_VIRAL=1 bash $P/finviral/auto/rodar.sh diario
+0 2 * * 6       inema-timer radar finviral-semanal -- env RADAR_VIRAL=1 bash $P/finviral/auto/rodar.sh semanal
+0 2 * * 0       inema-timer radar finviral-domingo -- env RADAR_VIRAL=1 bash $P/finviral/auto/rodar.sh domingo
+0 3 * * 1-5     inema-timer radar futviral-diario -- env RADAR_VIRAL=1 bash $P/futviral/auto/rodar.sh diario
+0 3 * * 6       inema-timer radar futviral-semanal -- env RADAR_VIRAL=1 bash $P/futviral/auto/rodar.sh semanal
+0 3 * * 0       inema-timer radar futviral-domingo -- env RADAR_VIRAL=1 bash $P/futviral/auto/rodar.sh domingo
+0 12 * * *      inema-timer radar futviral-publicar -- bash $P/futviral/auto/publicar-pendente.sh
+0 4 * * 1-5     inema-timer radar contaviral-diario -- env RADAR_VIRAL=1 bash $P/contaviral/auto/rodar.sh diario
+0 4 * * 6       inema-timer radar contaviral-semanal -- env RADAR_VIRAL=1 bash $P/contaviral/auto/rodar.sh semanal
+0 4 * * 0       inema-timer radar contaviral-domingo -- env RADAR_VIRAL=1 bash $P/contaviral/auto/rodar.sh domingo
+0 13 * * *      inema-timer radar contaviral-publicar -- bash $P/contaviral/auto/publicar-pendente.sh
+0 5 * * 1-5     inema-timer radar saudeviral-diario -- env RADAR_VIRAL=1 bash $P/saudeviral/auto/rodar.sh diario
+0 5 * * 6       inema-timer radar saudeviral-semanal -- env RADAR_VIRAL=1 bash $P/saudeviral/auto/rodar.sh semanal
+0 5 * * 0       inema-timer radar saudeviral-domingo -- env RADAR_VIRAL=1 bash $P/saudeviral/auto/rodar.sh domingo
+0 6 * * 1-5     inema-timer radar advviral-diario -- env RADAR_VIRAL=1 bash $P/advviral/auto/rodar.sh diario
+0 6 * * 6       inema-timer radar advviral-semanal -- env RADAR_VIRAL=1 bash $P/advviral/auto/rodar.sh semanal
+0 6 * * 0       inema-timer radar advviral-domingo -- env RADAR_VIRAL=1 bash $P/advviral/auto/rodar.sh domingo

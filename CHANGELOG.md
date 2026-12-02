@@ -8,6 +8,16 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.31.12 — 2026-12-02
+
+- **Docker na VPS6, tudo pelo Codex** (`deploy/docker/`, pedido do Nei): container
+  `inema-motores` com o bot (`MOTOR_PADRAO=codex`), os fluxos promoavatar/rtex/explicavideo,
+  a skill nova `refazvideo` e os timers do eventosextremospub e do radar-viral (supercronic,
+  desligados até a virada). `claude` no container é um aviso que falha; os `ia.yaml` dos motores
+  viram Codex no boot (`inema-codex-ia`), sem mexer nos repos. Ver `deploy/docker/README.md`.
+- **Skill `refazvideo`** (`prompts/refazvideo.md`): pedido → playbook do refazvideo; para no
+  portão do HeyGen, salvo `| avatar=sim` no próprio comando.
+
 ## 0.30.12 — 2026-11-30
 
 - **Cada job de agente grava o que RODOU, não só o que foi pedido** (Nei, 30/11/2026, item 1 do

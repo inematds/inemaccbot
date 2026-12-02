@@ -1,0 +1,8 @@
+#!/bin/sh
+# Neste container tudo roda pelo Codex (pedido do Nei, 02/12/2026). Este arquivo
+# ocupa o lugar do `claude` só para duas coisas: o boot do inemaccbot exige que
+# CLAUDE_BIN exista, e qualquer script que ainda chame `claude -p` direto falha
+# ALTO, com nome e motivo, em vez de sumir em silêncio.
+echo "claude desativado no inema-motores (só Codex). Chamado com: $*" >&2
+echo "Troque o motor desse passo para codex (ia.yaml / CRITICO_MOTOR / MOTOR_PADRAO)." >&2
+exit 127

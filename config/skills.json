@@ -338,5 +338,30 @@
     },
     "descricao": "Uma URL (artigo, página) vira um vídeo narrado de ~60 s em HyperFrames, com CTA INEMA.CLUB no fim; o Codex lê a fonte e escreve o roteiro (OAuth da assinatura, sem API key).",
     "exemplo": "content2video: https://www.inema.club/ | horizontal"
+  },
+  {
+    "command": "refazvideo",
+    "fila": "cpu",
+    "kind": "agent",
+    "prompt": "prompts/refazvideo.md",
+    "artefato_exts": [
+      "md"
+    ],
+    "max_tentativas": 2,
+    "timeout_segundos": 10800,
+    "perfil": {
+      "modelo": "executor",
+      "esforco": "medium"
+    },
+    "aceita_destino": false,
+    "campos": {
+      "avatar": {
+        "tipo": "bandeira",
+        "padrao": "não",
+        "descricao": "sim = libera o HeyGen (estúdio) e vai até o vídeo final; não = para no roteiro"
+      }
+    },
+    "descricao": "vídeo de referência + assunto → vídeo novo em PT com o avatar do Nei (playbook refazvideo; para no portão do HeyGen sem avatar=sim)",
+    "exemplo": "refazvideo: https://youtu.be/XXXX assunto: o novo Docker, foco: o que mudou | avatar=sim"
   }
 ]

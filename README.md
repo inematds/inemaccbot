@@ -42,6 +42,9 @@ scripts, e ambas têm o passo a passo manual como leitura de fundo:
 - **À mão, com um exemplo real** → [`docs/instalar-analisevideo.md`](docs/instalar-analisevideo.md)
   — as duas rotas, passo a passo. É o que explica o que os scripts automatizam.
 
+> 🐳 **Numa VPS, em Docker e só com o Codex** (bot + promoavatar, rtex, explicavideo, refazvideo,
+> eventosextremos e radar-viral): [`deploy/docker/README.md`](deploy/docker/README.md).
+
 ## Instalação (passo a passo)
 
 Do zero até `/ping` respondendo no Telegram. Testado no Ubuntu com Node v24.

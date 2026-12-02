@@ -1,0 +1,56 @@
+# inema-motores na VPS6 (Hostinger 72.60.148.187) — inemaccbot + motores pelo Codex.
+# Subir:   docker compose up -d --build      (nesta pasta, no host)
+# Log:     docker compose logs -f
+# Entrar:  docker compose exec motores bash
+#
+# Nada publicado em porta: o bot fala com o Telegram por saída (long polling).
+# Convive com OpenBot, Nod e open-webui: teto de memória e CPU abaixo.
+name: inema-motores
+
+services:
+  motores:
+    build:
+      context: .
+      args:
+        UID: "1001"
+        GID: "1001"
+    image: inema-motores:latest
+    container_name: inema-motores
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 120s
+    mem_limit: 8g
+    cpus: 3.0
+    shm_size: 1g
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    environment:
+      MOTOR_PADRAO: codex
+      CODEX_BIN: /usr/local/bin/codex
+      CLAUDE_BIN: /usr/local/bin/claude
+      TZ: America/Sao_Paulo
+    volumes:
+      # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
+      - /home/nmaldaner/projetos:/home/nmaldaner/projetos
+      # Catálogo do bot só com os repos que existem aqui (gerado pelo sincronizar.sh).
+      - ./fluxos.vps.json:/home/nmaldaner/projetos/inemaccbot/config/fluxos.json:ro
+      - ./skills.vps.json:/home/nmaldaner/projetos/inemaccbot/config/skills.json:ro
+      # Login do Codex (conta inematds). Leitura e escrita: o token se renova sozinho.
+      - /home/nmaldaner/.codex:/home/nmaldaner/.codex
+      # Chaves e modelos (somente leitura). O wifi/.env do host é link para cá.
+      - /home/nmaldaner/.config/inema:/home/nmaldaner/.config/inema:ro
+      - /home/nmaldaner/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro
+      # Perfil do Chromium do estúdio HeyGen (login do Nei).
+      - /home/nmaldaner/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot
+      # Estado do container (travas, ia.yaml convertidos, cota) sobrevive a rebuild.
+      - estado:/home/nmaldaner/.local/state
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  estado:

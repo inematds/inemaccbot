@@ -121,7 +121,7 @@ describe('o registry REAL do repo', () => {
   it('é válido e tem as skills das etapas 2 e 3, mais as da Agnes', () => {
     expect(defs.map((d) => d.command).sort()).toEqual(
       ['analisevideo', 'content2video', 'curso', 'demo', 'dublar', 'explicativo', 'historia',
-        'imagem', 'otimizevideo', 'reel', 'reelinematds', 'reelpromo', 'transcrever'],
+        'imagem', 'otimizevideo', 'reel', 'reelinematds', 'reelpromo', 'refazvideo', 'transcrever'],
     );
     // `otimizevideo` e `content2video` são 15 a 40 min de ffmpeg e Codex sem
     // GPU: ficam na `cpu` pelo mesmo motivo da `historia` — em `render`
