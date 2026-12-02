@@ -61,11 +61,12 @@ RUN npx -y playwright@${PLAYWRIGHT_VERSAO} install chromium \
 USER root
 
 COPY claude-desativado /usr/local/bin/claude
+COPY systemd-run.sh /usr/local/bin/systemd-run
 COPY entrypoint.sh /usr/local/bin/inema-entrypoint
 COPY timer.sh /usr/local/bin/inema-timer
 COPY codex-ia.py /usr/local/bin/inema-codex-ia
 COPY crontab /etc/inema-motores/crontab
-RUN chmod +x /usr/local/bin/claude /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia
+RUN chmod +x /usr/local/bin/claude /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia
 
 USER nmaldaner
 ENV HOME=/home/nmaldaner \

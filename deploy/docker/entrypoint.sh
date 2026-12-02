@@ -59,6 +59,12 @@ echo "[inema-motores] timers ligados: '${MOTORES_TIMERS:-}' (vazio = nenhum)"
 supercronic -quiet /etc/inema-motores/crontab >"$BOT/state/supercronic.log" 2>&1 &
 CRON=$!
 
+# 5b. Pasta pública dos vídeos (o bot manda LINK, não anexo: vídeo passa de 50 MB).
+#     O compose publica a 8202 só em 127.0.0.1; o host a expõe na Tailscale.
+PUB="$(grep -E '^PUBLICO_DIR=' "$BOT/.env" 2>/dev/null | cut -d= -f2- || true)"
+PUB="${PUB:-$BOT/state/publico}"; mkdir -p "$PUB"
+python3 -m http.server 8202 --bind 0.0.0.0 --directory "$PUB" >"$BOT/state/publico-http.log" 2>&1 &
+
 # 6. Bot em primeiro plano. SIGTERM do `docker stop` chega direto no node (exec),
 #    que drena a fila em até 110 s (stop_grace_period: 120s no compose).
 #    Sem BOT_TOKEN o container NÃO entra em laço de reinício: fica de pé só com

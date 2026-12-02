@@ -1,9 +1,10 @@
-# inema-motores na VPS6 (Hostinger 72.60.148.187) — inemaccbot + motores pelo Codex.
+# inema-motores na VPS6 — inemaccbot + motores pelo Codex.
 # Subir:   docker compose up -d --build      (nesta pasta, no host)
 # Log:     docker compose logs -f
 # Entrar:  docker compose exec motores bash
 #
-# Nada publicado em porta: o bot fala com o Telegram por saída (long polling).
+# O bot fala com o Telegram por saída (long polling). A única porta é a 8202 (vídeos
+# prontos), só em 127.0.0.1, exposta para a tailnet pelo `tailscale serve` do host.
 # Convive com OpenBot, Nod e open-webui: teto de memória e CPU abaixo.
 name: inema-motores
 
@@ -24,6 +25,9 @@ services:
     shm_size: 1g
     security_opt:
       - no-new-privileges:true
+    # Só no loopback do host; quem expõe é a Tailscale (tailscale serve --tcp 8202).
+    ports:
+      - "127.0.0.1:8202:8202"
     env_file:
       - .env
     environment:
@@ -31,6 +35,9 @@ services:
       CODEX_BIN: /usr/local/bin/codex
       CLAUDE_BIN: /usr/local/bin/claude
       TZ: America/Sao_Paulo
+      # Um Chrome só para o perfil do HeyGen (bot usa Playwright 1.57, rtex 1.64): Chrome velho
+      # abrindo perfil que o novo já abriu cai com SIGTRAP (ver scripts/heygen-perfil.mjs).
+      HEYGEN_CHROME: /home/nmaldaner/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
     volumes:
       # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
       - /home/nmaldaner/projetos:/home/nmaldaner/projetos

@@ -4,7 +4,7 @@ Pedido do Nei (02/12/2026): rodar o **inemaccbot** com **promoavatar**, **explic
 **refazvideo**, **rtex**, **radar-viral** e **eventosextremos** num Docker numa VPS, **usando o
 Codex para tudo**.
 
-- **Onde:** VPS6 (Hostinger 72.60.148.187, 4 vCPU, 15 GB, sem GPU), container `inema-motores`.
+- **Onde:** VPS6 (4 vCPU, 15 GB, sem GPU; IP e chave em `~/projetos/wifi/VPS.md`, fora deste repo público), container `inema-motores`.
 - **IA:** só Codex (assinatura ChatGPT, conta inematds, `~/.codex` do nmaldaner montado).
   Não há Claude no container: `claude` é um aviso que sai com 127 e diz qual passo trocar.
 - **Código:** não fica na imagem. Os repos moram em `/home/nmaldaner/projetos` no host e entram
@@ -16,7 +16,7 @@ Codex para tudo**.
 |---|---|---|
 | inemaccbot | processo principal (`node dist/index.js`) | `MOTOR_PADRAO=codex` (runner `codex exec`) |
 | promoavatar, rtex, explicavideo | fluxos do bot (`/promoavatar`, `/rtex`, `/explicavideo`) | fases de agente pelo motor do bot; `rtex/producao/ia.yaml` convertido; críticos do explicavideos com `CRITICO_MOTOR=codex` |
-| refazvideo | skill nova do bot (`/refazvideo … \| avatar=sim`) | agente Codex seguindo `refazvideo/AGENTS.md`; sem `avatar=sim` para no portão do HeyGen |
+| refazvideo | skill nova do bot (`/refazvideo … \| avatar=sim`, regra proposta: precisa do OK do Nei) | agente Codex seguindo `refazvideo/AGENTS.md`; sem `avatar=sim` para no portão do HeyGen |
 | eventosextremos | timers `clima*` (supercronic) | `eventosextremospub/auto/ia.yaml` convertido |
 | radar-viral | timer `radar-viral` + os 5 nichos (fin, fut, conta, saúde, adv) | `*/auto/ia.yaml` convertidos |
 | tradutor central | `inema-traduz` | `INEMA_TRADUCAO_MOTOR=codex` |
@@ -47,7 +47,7 @@ não mudam e a spark segue com a configuração dela.
 ## Comandos
 
 ```bash
-ssh -i ~/.ssh/id_ed25519_inema root@72.60.148.187
+ssh -i ~/.ssh/<chave> root@<ip-da-vps6>        # ver wifi/VPS.md
 cd /home/nmaldaner/projetos/inemaccbot/deploy/docker
 docker compose ps                     # Up?
 docker compose logs -f                # boot + bot
@@ -59,15 +59,29 @@ docker compose exec motores codex login status
 ## Testes feitos em 02/12/2026 (VPS6)
 
 - Container `Up`, `restart: unless-stopped`, `mem_limit 8g`, `cpus 3`; volta sozinho após `docker restart`.
-- `codex exec` dentro do container → `OK` (conta inematds).
+- `codex exec` dentro do container → `OK` (conta inematds). Com ferramentas
+  (`-s danger-full-access`, o modo dos agentes do bot e das etapas `agente`): rodou `ffmpeg -version`
+  e gravou arquivo em `state/`.
 - `claude --version` → "claude desativado…", saída 127.
-- Boot do bot com token falso: carrega skills, os 3 fluxos e a recuperação da fila; só para no
-  `getMe` 401, como esperado (falta o token real).
+- Boot do bot com token falso: carrega o catálogo da VPS (fluxos promoavatar, rtex, explicavideo; skill
+  refazvideo) e a recuperação da fila; só para no `getMe` 401, como esperado (falta o token real).
 - `ia_motor.executar` real pelo Codex: rtex `critico`, eventosextremospub `ajuste_visual` (agente),
   finviral e saudeviral `roteiro_curto_diario` → `OK`. explicavideos `critico_motor` → `codex gpt-6.2-sol` → `OK`.
 - `inema-traduz` → tradução pelo Codex.
-- Porteiro dos timers: com `MOTORES_TIMERS` vazio nada roda; com o grupo ligado, roda.
+- `supercronic -test` → crontab válido. Porteiro: com `MOTORES_TIMERS` vazio nada roda; com o grupo ligado, roda.
+- `systemd-run` substituto: `--scope` em primeiro plano, serviço destacado com `WorkingDirectory`/`--setenv`.
+- Link do vídeo: `http://<ip-tailscale>:8202/…` abre pela tailnet; a 8202 no IP público fica fechada.
 - OpenBot, Nod e open-webui seguem de pé (VPS com 11 GB disponíveis).
+
+## Comportamentos do container que é bom saber
+
+- **`codex exec -s read-only` não tem sandbox aqui** (o kernel da VPS não deixa o bubblewrap criar
+  namespace de usuário). As etapas de texto/visão mandam o conteúdo anexado e não precisam rodar
+  comando, então funcionam: o Codex só fica sem ferramentas nelas. As etapas de agente usam
+  `danger-full-access` e rodam normalmente; o isolamento é o próprio container.
+- **Chromium com janela precisa de `~/.config` do usuário** (a imagem cria; sem isso morre com SIGTRAP).
+- **`HEYGEN_CHROME`** fixa um Chrome só (1248) para o perfil do HeyGen, para bot (Playwright 1.57)
+  e rtex (1.64) não abrirem o perfil com versões diferentes.
 
 ## O que ainda não funciona na VPS (e por quê)
 
@@ -80,5 +94,7 @@ docker compose exec motores codex login status
   grupo `radar`, decidir se o x3 vem junto ou se o depósito vai para a spark.
 - **Metricool (MCP)**: as etapas `metricool_*` do eventos precisam do conector no `~/.codex/config.toml`
   (login do Nei).
-- **HeyGen estúdio:** perfil copiado em 04/11; ver o resultado do teste `--seco` no canal do longrun.
+- **HeyGen estúdio:** o perfil copiado da spark em 04/11 derruba o Chromium (SIGTRAP), dentro e fora
+  do Docker; perfil novo abre normal. Falta o Nei logar o HeyGen num perfil novo na VPS (tela `:99`).
+  Até lá as fases de estúdio (promoavatar `estudio`, avatar do explicavideo/rtex/eventos) param ali.
 - **Telethon**: nunca copiar a sessão da spark (AUTH_KEY_DUPLICATED derruba as duas).

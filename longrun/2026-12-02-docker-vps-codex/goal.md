@@ -2,7 +2,7 @@
 
 Pedido do Nei (02/12/2026): "quero poder rodar o inemaccbot com o promoavatar e o explicavideos e refazvideos e rtex radar-viral e eventosextremos todos rodando em um docker numa vps, e usando o codex para rodar tudo. faca isso e me entrega o docker pronto rodando em um vps".
 
-Alvo: VPS6 (Hostinger 72.60.148.187, 4 vCPU, 15 GB, sem GPU), usuário nmaldaner (uid 1001), Codex já logado na conta inematds.
+Alvo: VPS6 (ver wifi/VPS.md; 4 vCPU, 15 GB, sem GPU), usuário nmaldaner (uid 1001), Codex já logado na conta inematds.
 
 ## Critérios de pronto (comando → saída esperada)
 

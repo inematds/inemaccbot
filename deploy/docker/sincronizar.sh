@@ -7,8 +7,13 @@
 # Uso:  deploy/docker/sincronizar.sh            (mostra o que mudaria: --dry-run)
 #       deploy/docker/sincronizar.sh --aplicar  (copia de verdade)
 set -euo pipefail
-VPS="${VPS:-root@72.60.148.187}"
-CHAVE="${CHAVE:-$HOME/.ssh/id_ed25519_inema}"
+# Destino e chave ficam FORA do git (o repo é público): deploy/docker/vps.local, com
+#   VPS=root@<ip-da-vps>
+#   CHAVE=$HOME/.ssh/<chave-que-entra-na-vps>
+# (os valores da VPS6 estão em ~/projetos/wifi/VPS.md).
+[ -f "$(dirname "$0")/vps.local" ] && . "$(dirname "$0")/vps.local"
+VPS="${VPS:?defina VPS=root@<ip> em deploy/docker/vps.local}"
+CHAVE="${CHAVE:?defina CHAVE=<arquivo da chave ssh> em deploy/docker/vps.local}"
 DEST=/home/nmaldaner/projetos
 SRC="$HOME/projetos"
 SSH="ssh -i $CHAVE -o ConnectTimeout=15"
@@ -30,7 +35,12 @@ import json, sys
 raiz, repos = sys.argv[1], set(sys.argv[2:])
 for nome in ('fluxos', 'skills'):
     itens = json.load(open(f'{raiz}/config/{nome}.json'))
-    fica = [i for i in itens if not i.get('repo') or i['repo'] in repos]
+    # fluxos: os dos repos que estão lá; skills: só as pedidas para a VPS (as outras
+    # dependem de ~/.claude/skills, GPU ou APIs que a VPS não tem).
+    if nome == 'fluxos':
+        fica = [i for i in itens if i.get('repo') in repos]
+    else:
+        fica = [i for i in itens if i['command'] in {'refazvideo'}]
     open(f'{raiz}/deploy/docker/{nome}.vps.json', 'w').write(json.dumps(fica, ensure_ascii=False, indent=2) + '\n')
     print(f'{nome}.vps.json:', ', '.join(i['command'] for i in fica))
 PY
