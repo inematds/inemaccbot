@@ -407,7 +407,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free and open kit, for people who already use INEMA's video robots (or want to start with them). No coding: you paste a request into your AI.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>You need a rented server and a Codex subscription (the ChatGPT one).</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 2, 2026: 6 out of 6 AI steps tested one by one worked through Codex. A video from start to finish not yet: 2 blockers remain, the avatar and the YouTube download (the graphics card one already has a path: Groq, not yet tested on the server).</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 2 and 3, 2026: 6 out of 6 AI steps worked through Codex, and three test videos came out complete on the server, with voice without a graphics card and an image in place of the avatar. Still missing are the HeyGen avatar and the YouTube download.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Server working at night while the laptop at home is closed" width="1100" height="618"></figure>
@@ -572,7 +572,7 @@
     <thead><tr><th>System</th><th>What it does</th><th>Through Codex?</th><th>State today</th></tr></thead>
     <tbody>
       <tr><th data-l="System">Request bot</th><td data-l="What it does">receives the request and returns the link</td><td data-l="Through Codex?">yes</td><td data-l="State today">starts and loads everything; new bot live since Dec 2, 2026</td></tr>
-      <tr><th data-l="System">Reels and explainers</th><td data-l="What it does">script, avatar and assembly</td><td data-l="Through Codex?">yes</td><td data-l="State today">the avatar is produced through the HeyGen API; it needs a balance or the subscription login</td></tr>
+      <tr><th data-l="System">Reels and explainers</th><td data-l="What it does">script, avatar and assembly</td><td data-l="Through Codex?">yes</td><td data-l="State today">the avatar is produced through the HeyGen API; it needs a balance or the subscription login. Meanwhile, the video comes out with an image and voice in place of the avatar (tested on Dec 3, 2026)</td></tr>
       <tr><th data-l="System">Remade video</th><td data-l="What it does">starts from a reference video</td><td data-l="Through Codex?">yes</td><td data-l="State today">YouTube blocks the download from the server</td></tr>
       <tr><th data-l="System">Weather</th><td data-l="What it does">daily weather video</td><td data-l="Through Codex?">yes</td><td data-l="State today">tested up to the download: YouTube blocked it</td></tr>
       <tr><th data-l="System">Viral radar</th><td data-l="What it does">5 niches, one video per day</td><td data-l="Through Codex?">yes</td><td data-l="State today">the publishing queue is still on the other computer</td></tr>
@@ -586,12 +586,12 @@
   <h2>Two questions before changing the factory</h2>
   <div class="questao" id="nao-cabe">
   <h3 class="q-tit"><span>1</span>What doesn't fit in the box?</h3>
-  <p class="sub">A cheap rented server has no graphics card, and some sites distrust servers. We measured three blockers on setup day (graphics card, YouTube and the avatar: no balance on the API and no subscription login); the graphics card one already has a path (Groq), the avatar depends on a balance or the subscription login, and YouTube has no path yet.</p>
+  <p class="sub">A cheap rented server has no graphics card, and some sites distrust servers. We measured three blockers on setup day (graphics card, YouTube and the avatar: no balance on the API and no subscription login); the graphics card one already has a path (Groq for transcription and voices that don't need the card), the avatar depends on a balance or the subscription login, and YouTube has no path yet.</p>
   <figure class="largo m"><img src="../assets/q-gpu.jpg" alt="A powerful graphics card outside a box, as a piece that didn't fit" loading="lazy" width="1100" height="733"></figure>
   <div class="duas">
     <div class="bloco">
       <h3>Graphics card and sites that distrust</h3>
-      <p>Transcribing audio with the large model and generating voice on your own computer need a graphics card. In the box, the ways out are a smaller model on the processor, sending that step back to your home computer over the private network, or a paid service. We chose the paid service Groq (see the table below).</p>
+      <p>Transcribing audio with the large model and generating voice on your own computer need a graphics card. In the box, the ways out are a smaller model on the processor, sending that step back to your home computer over the private network, or a paid service. For transcription, we chose the paid service Groq; for voice, the box offers four options that don't need the card (see the tables below).</p>
       <p class="medido">The YouTube download from the server stopped at "confirm you're not a robot" (Dec 2, 2026).</p>
     </div>
     <div class="bloco">
@@ -658,7 +658,7 @@
     <table class="tabela">
       <thead><tr><th>Transcription</th><th>Price per hour of audio</th><th>Marks the second of each sentence (for the subtitles)</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><th>Groq, whisper-large-v3-turbo</th><td><strong>US$ 0.04</strong> (charges a minimum of 10 s per request)</td><td>Yes, comes ready</td><td><strong>Chosen.</strong> The weather robot already uses it on the home computer; on the server, not tested yet.</td></tr>
+        <tr><th>Groq, whisper-large-v3-turbo</th><td><strong>US$ 0.04</strong> (charges a minimum of 10 s per request)</td><td>Yes, comes ready</td><td><strong>Chosen and tested on the server</strong> (Dec 3, 2026): the speech matched the script 98% in the test reel.</td></tr>
         <tr><th>Gemini 3.1 Flash-Lite</th><td>about US$ 0.045 (US$ 0.50 per 11 hours of audio), plus the response text</td><td>Not tested by us</td><td>Backup</td></tr>
         <tr><th>Groq, whisper-large-v3</th><td>US$ 0.111</td><td>Yes</td><td>More expensive; the turbo is enough for the subtitles</td></tr>
       </tbody>
@@ -671,8 +671,39 @@
       <p class="mut">On the server, the avatar doesn't go through the browser studio: it is requested directly from the HeyGen API (programmatic access, without opening the site), on Avatar III: about US$ 1 per minute on our account, taken from a prepaid balance separate from the subscription. The other route, also without a browser, uses the subscription credits with a one-time login.</p>
     </div>
     <div class="bloco">
-      <h3>Where it stands today (Dec 2, 2026)</h3>
-      <p class="mut">Decided: API, Avatar III. But the API's prepaid balance is at zero and the subscription login hasn't been done on the server yet, so the avatar doesn't come out there yet. The YouTube download is still blocked on the server, with or without transcription.</p>
+      <h3>Where it stands today (Dec 3, 2026)</h3>
+      <p class="mut">Decided: API, Avatar III. But the API's prepaid balance is at zero and the subscription login hasn't been done on the server yet, so the avatar doesn't come out there yet. Meanwhile, the video comes out with an image in place of the face and one of the voices below. The YouTube download is still blocked on the server.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="voz"><div class="wrap">
+  <p class="kicker">When the avatar doesn't come out</p>
+  <h2>Four voices that don't need a graphics card, and an image in place of the avatar</h2>
+  <p class="sub">Without a graphics card and without a HeyGen balance, the video still comes out: with one of these voices and an image in place of the avatar, without depending on your computer being on. On the home computer the narration uses the card; on the server, the box already comes ready for four voices. Three are outside services, which need internet and, in two cases, an account; only Kokoro runs on the server itself. The rest of the video (script, images, captions, assembly) stays the same.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Voice</th><th>Where it runs</th><th>Cost</th><th>Server test (Dec 3, 2026)</th></tr></thead>
+      <tbody>
+        <tr><th>ElevenLabs</th><td>outside service; your voice must be cloned there beforehand (in the test, Nei's, the kit's author)</td><td>comes out of your ElevenLabs account plan (cost not measured)</td><td>Generated the voice of the short reel (rtex). It speaks about 20% slower than the requested pace, and the video came out at 99.8 s, above the 90 s ceiling for publishing: the text needs shortening.</td></tr>
+        <tr><th>Edge</th><td>the voice of the Microsoft Edge browser, used over the internet, no account</td><td>free</td><td>Generated the voice of the 88 s explainer video (explicavideo). Ready-made voice, not Nei's.</td></tr>
+        <tr><th>Kokoro</th><td>on the server itself, no graphics card</td><td>free</td><td>Generated the voice of the promo reel (promoavatar): it took 1 min 38 s to generate 38 s of speech and join it with the image. Ready-made voice, not Nei's.</td></tr>
+        <tr><th>Fish Audio</th><td>outside service, accepts voice cloning</td><td>pay per use (cost not measured)</td><td>Not tested yet: the Fish account still needs to be registered on the server.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="duas">
+    <div class="bloco">
+      <h3>How the image takes the avatar's place</h3>
+      <p class="mut">The video systems always ask for the avatar through the same path. In the box, that path has an "image" mode: instead of sending the text to HeyGen, it generates the chosen voice, joins it with a still image (the INEMA.club emblem, with a slow zoom) and returns the video as if it were the avatar. Nothing goes to HeyGen and nothing is charged there.</p>
+    </div>
+    <div class="bloco">
+      <h3>Which voice to choose</h3>
+      <p class="mut">Want your own voice: ElevenLabs or Fish, paid, with the voice cloned beforehand. Want zero cost: Edge or Kokoro, with a ready-made voice. Whoever sets up the box picks the voice in a configuration setting; if nobody picks, the box tries ElevenLabs and, if it fails, uses Edge.</p>
+    </div>
+    <div class="bloco">
+      <h3>What the test showed</h3>
+      <p class="mut">Three videos came out complete on the server, one per voice: the short reel, the promo reel and the explainer video. The final assembly of each full video took 20 to 25 minutes on the processor. The weather, the remade video and the viral radar were not included: all three start by downloading from YouTube, which blocks the server.</p>
     </div>
   </div>
 </div></section>
@@ -715,10 +746,10 @@
   <div class="numeros">
     <div class="numero"><b>6 of 6</b><span>AI steps tested one by one through Codex inside the box: script in two robots, video review, critique, the AI running programs and translation.</span></div>
     <div class="numero"><b>1</b><span>subscription only: inside the box, Codex does the thinking; Claude became a warning that fails and says who called it.</span></div>
-    <div class="numero"><b>3</b><span>measured blockers: graphics card (already with a path: Groq), YouTube download and the avatar (no balance on the API and no subscription login).</span></div>
+    <div class="numero"><b>3</b><span>measured blockers: graphics card (already with a path: Groq for transcription and voices without the card), YouTube download and the avatar (no balance on the API and no subscription login).</span></div>
     <div class="numero"><b>8 GB</b><span>cap for the box, next to 3 other services that stayed on.</span></div>
   </div>
-  <p class="sub">Tests from Dec 2, 2026 on the INEMA server. The bot started and loaded the three flows and the new command; it stopped only for lack of the new Telegram bot, which went live the same day. The box came back on its own after a restart. A weather rehearsal run, without publishing, passed the test notice and stopped at the YouTube download.</p>
+  <p class="sub">Tests from Dec 2, 2026 on the INEMA server. The bot started and loaded the three flows and the new command; it stopped only for lack of the new Telegram bot, which went live the same day. The box came back on its own after a restart. A weather rehearsal run, without publishing, passed the test notice and stopped at the YouTube download. On Dec 3, 2026, three complete test videos came out, without publishing: a short reel, a promo reel and an explainer video, each with one voice and an image in place of the avatar.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">
@@ -728,7 +759,7 @@
     <details><summary>Do I need to code?</summary><p>No. You paste the request and your AI builds the box for your robots. You only say yes.</p></details>
     <details><summary>Does it cost anything?</summary><p>The kit is free and open. The rented server (billed monthly by the provider you choose) and the Codex subscription are yours, like any service you already use.</p></details>
     <details><summary>Why Codex only?</summary><p>To pay for one subscription only and know exactly who thinks at each step. The swap is through configuration: you can go back to Claude by removing the copy.</p></details>
-    <details><summary>Can I turn off my computer today?</summary><p>Not for the whole video yet. The new bot is already live and transcription has a chosen path (Groq, no graphics card, not yet tested on the server). Still missing are the avatar with the voice (a balance on the HeyGen API or the subscription login on the server) and a way to download from YouTube. The viral radar bots are also waiting for the publishing queue to reach the server. Once that's done, what's in the box runs without your computer.</p></details>
+    <details><summary>Can I turn off my computer today?</summary><p>Not for the whole video yet. The new bot is already live, transcription through Groq and the voices without a graphics card already run on the server, and three test videos came out there with an image in place of the face. Still missing are the HeyGen avatar (a balance on the API or the subscription login on the server) and a way to download from YouTube. The viral radar bots are also waiting for the publishing queue to reach the server. Once that's done, what's in the box runs without your computer.</p></details>
     <details><summary>Does it work for other robots, besides video?</summary><p>Yes. Any robot that picks its AI through configuration can go into the box the same way.</p></details>
   </div>
 </div></div></section>

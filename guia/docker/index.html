@@ -407,7 +407,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit grátis e aberto, para quem já usa os robôs de vídeo da INEMA (ou quer começar por eles). Sem programar: você cola um pedido na sua IA.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Precisa de um servidor alugado e da assinatura do Codex (a do ChatGPT).</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 02/12/2026: 6 de 6 etapas de IA testadas uma a uma deram certo pelo Codex. Um vídeo do começo ao fim ainda não: faltam 2 travas, o avatar e o download do YouTube (a da placa de vídeo já tem caminho: o Groq, ainda não testado no servidor).</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido em 02 e 03/12/2026: 6 de 6 etapas de IA deram certo pelo Codex, e três vídeos de teste saíram inteiros no servidor, com voz sem placa de vídeo e uma imagem no lugar do avatar. Ainda faltam o avatar do HeyGen e o download do YouTube.</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="assets/hero.jpg" alt="Servidor trabalhando de madrugada enquanto o notebook de casa está fechado" width="1100" height="618"></figure>
@@ -572,7 +572,7 @@
     <thead><tr><th>Sistema</th><th>O que faz</th><th>Pelo Codex?</th><th>Estado hoje</th></tr></thead>
     <tbody>
       <tr><th data-l="Sistema">Bot de pedidos</th><td data-l="O que faz">recebe o pedido e devolve o link</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">liga e carrega tudo; bot novo no ar desde 02/12/2026</td></tr>
-      <tr><th data-l="Sistema">Reels e explicativos</th><td data-l="O que faz">roteiro, avatar e montagem</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">o avatar sai pela API do HeyGen; falta saldo ou o login da assinatura</td></tr>
+      <tr><th data-l="Sistema">Reels e explicativos</th><td data-l="O que faz">roteiro, avatar e montagem</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">o avatar sai pela API do HeyGen; falta saldo ou o login da assinatura. Enquanto isso, o vídeo sai com imagem e voz no lugar do avatar (testado em 03/12/2026)</td></tr>
       <tr><th data-l="Sistema">Vídeo refeito</th><td data-l="O que faz">parte de um vídeo de referência</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">o YouTube barra o download a partir do servidor</td></tr>
       <tr><th data-l="Sistema">Clima</th><td data-l="O que faz">vídeo diário do tempo</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">testado até o download: o YouTube barrou</td></tr>
       <tr><th data-l="Sistema">Radar viral</th><td data-l="O que faz">5 nichos, um vídeo por dia</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">a fila de publicação ainda está no outro computador</td></tr>
@@ -586,12 +586,12 @@
   <h2>Duas perguntas antes de mudar a fábrica</h2>
   <div class="questao" id="nao-cabe">
   <h3 class="q-tit"><span>1</span>O que não cabe na caixa?</h3>
-  <p class="sub">Servidor alugado barato não tem placa de vídeo, e alguns sites desconfiam de servidor. Medimos três travas no dia da montagem (placa de vídeo, YouTube e o avatar: sem saldo na API e sem o login da assinatura); a da placa de vídeo já tem caminho (Groq), o avatar depende de saldo ou do login da assinatura, e o YouTube ainda não tem caminho.</p>
+  <p class="sub">Servidor alugado barato não tem placa de vídeo, e alguns sites desconfiam de servidor. Medimos três travas no dia da montagem (placa de vídeo, YouTube e o avatar: sem saldo na API e sem o login da assinatura); a da placa de vídeo já tem caminho (Groq na transcrição e vozes que dispensam a placa), o avatar depende de saldo ou do login da assinatura, e o YouTube ainda não tem caminho.</p>
   <figure class="largo m"><img src="assets/q-gpu.jpg" alt="Uma placa de vídeo potente do lado de fora de uma caixa, como peça que não coube" loading="lazy" width="1100" height="733"></figure>
   <div class="duas">
     <div class="bloco">
       <h3>Placa de vídeo e site que desconfia</h3>
-      <p>Transcrever áudio com o modelo grande e gerar voz no próprio computador pedem placa de vídeo. Na caixa, as saídas são um modelo menor no processador, mandar esse passo de volta para o computador de casa pela rede privada, ou um serviço pago. Escolhemos o serviço pago Groq (veja a tabela mais abaixo).</p>
+      <p>Transcrever áudio com o modelo grande e gerar voz no próprio computador pedem placa de vídeo. Na caixa, as saídas são um modelo menor no processador, mandar esse passo de volta para o computador de casa pela rede privada, ou um serviço pago. Para a transcrição, escolhemos o serviço pago Groq; para a voz, a caixa traz quatro opções que dispensam a placa (veja as tabelas mais abaixo).</p>
       <p class="medido">O download do YouTube a partir do servidor parou em "confirme que você não é um robô" (02/12/2026).</p>
     </div>
     <div class="bloco">
@@ -658,7 +658,7 @@
     <table class="tabela">
       <thead><tr><th>Transcrição</th><th>Preço por hora de áudio</th><th>Marca o segundo de cada frase (para a legenda)</th><th>Situação</th></tr></thead>
       <tbody>
-        <tr><th>Groq, whisper-large-v3-turbo</th><td><strong>US$ 0,04</strong> (cobra no mínimo 10 s por pedido)</td><td>Sim, vem pronto</td><td><strong>Escolhido.</strong> O robô do clima já usa no computador de casa; no servidor, ainda não testado.</td></tr>
+        <tr><th>Groq, whisper-large-v3-turbo</th><td><strong>US$ 0,04</strong> (cobra no mínimo 10 s por pedido)</td><td>Sim, vem pronto</td><td><strong>Escolhido e testado no servidor</strong> (03/12/2026): a fala bateu 98% com o roteiro no reel de teste.</td></tr>
         <tr><th>Gemini 3.1 Flash-Lite</th><td>cerca de US$ 0,045 (US$ 0,50 a cada 11 horas de áudio), mais o texto da resposta</td><td>Não testado por nós</td><td>Reserva</td></tr>
         <tr><th>Groq, whisper-large-v3</th><td>US$ 0,111</td><td>Sim</td><td>Mais caro; o turbo basta para a legenda</td></tr>
       </tbody>
@@ -671,8 +671,39 @@
       <p class="mut">No servidor, o avatar não passa pelo estúdio do navegador: é pedido direto à API do HeyGen (o acesso por programa, sem abrir o site), no Avatar III: cerca de US$ 1 por minuto pela nossa conta, tirado de um saldo pré-pago separado da assinatura. A outra rota, também sem navegador, usa os créditos da assinatura com um login uma vez.</p>
     </div>
     <div class="bloco">
-      <h3>Como está hoje (02/12/2026)</h3>
-      <p class="mut">Decidido: API, Avatar III. Mas o saldo pré-pago da API está zerado e o login da assinatura ainda não foi feito no servidor, então o avatar ainda não sai lá. O download do YouTube segue barrado no servidor, com ou sem transcrição.</p>
+      <h3>Como está hoje (03/12/2026)</h3>
+      <p class="mut">Decidido: API, Avatar III. Mas o saldo pré-pago da API está zerado e o login da assinatura ainda não foi feito no servidor, então o avatar ainda não sai lá. Enquanto isso, o vídeo sai com uma imagem no lugar do rosto e uma das vozes abaixo. O download do YouTube segue barrado no servidor.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="voz"><div class="wrap">
+  <p class="kicker">Quando o avatar não sai</p>
+  <h2>Quatro vozes que dispensam a placa de vídeo, e uma imagem no lugar do avatar</h2>
+  <p class="sub">Sem placa de vídeo e sem saldo no HeyGen, o vídeo ainda sai: com uma destas vozes e uma imagem no lugar do avatar, sem depender do seu computador ligado. No computador de casa a narração usa a placa; no servidor, a caixa já vem pronta para quatro vozes. Três são serviços de fora, que pedem internet e, em dois casos, uma conta; só o Kokoro roda no próprio servidor. O resto do vídeo (roteiro, imagens, legenda, montagem) continua igual.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Voz</th><th>Onde roda</th><th>Custo</th><th>Teste no servidor (03/12/2026)</th></tr></thead>
+      <tbody>
+        <tr><th>ElevenLabs</th><td>serviço de fora; é preciso ter a sua voz clonada lá antes (no teste, a do Nei, autor do kit)</td><td>sai do plano da sua conta ElevenLabs (custo não medido)</td><td>Gerou a voz do reel curto (rtex). Fala uns 20% mais devagar que o ritmo pedido, e o vídeo saiu com 99,8 s, acima do teto de 90 s para publicar: precisa encurtar o texto.</td></tr>
+        <tr><th>Edge</th><td>a voz do navegador Edge, da Microsoft, usada pela internet, sem conta</td><td>grátis</td><td>Gerou a voz do vídeo explicativo (explicavideo) de 88 s. Voz pronta, não é a do Nei.</td></tr>
+        <tr><th>Kokoro</th><td>no próprio servidor, sem placa de vídeo</td><td>grátis</td><td>Gerou a voz do reel de divulgação (promoavatar): levou 1 min 38 s para gerar 38 s de fala e juntar com a imagem. Voz pronta, não é a do Nei.</td></tr>
+        <tr><th>Fish Audio</th><td>serviço de fora, aceita clone de voz</td><td>pago pelo uso (custo não medido)</td><td>Ainda não testado: falta cadastrar a conta do Fish no servidor.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Como a imagem entra no lugar do avatar</h3>
+      <p class="mut">Os sistemas de vídeo pedem o avatar sempre pelo mesmo caminho. Na caixa, esse caminho tem um modo "imagem": em vez de mandar o texto ao HeyGen, ele gera a voz escolhida, junta com uma imagem parada (o emblema do INEMA.club, com zoom lento) e devolve o vídeo como se fosse o avatar. Nada vai ao HeyGen e nada é cobrado lá.</p>
+    </div>
+    <div class="bloco">
+      <h3>Qual voz escolher</h3>
+      <p class="mut">Quer a sua própria voz: ElevenLabs ou Fish, pagos, com a voz clonada antes. Quer custo zero: Edge ou Kokoro, com voz pronta. Quem monta a caixa escolhe a voz num ajuste de configuração; se ninguém escolher, a caixa tenta o ElevenLabs e, se falhar, usa o Edge.</p>
+    </div>
+    <div class="bloco">
+      <h3>O que o teste mostrou</h3>
+      <p class="mut">Três vídeos saíram inteiros no servidor, um por voz: o reel curto, o reel de divulgação e o vídeo explicativo. A montagem final de cada vídeo inteiro levou de 20 a 25 minutos no processador. O clima, o vídeo refeito e o radar viral não entraram: os três começam baixando do YouTube, que barra o servidor.</p>
     </div>
   </div>
 </div></section>
@@ -715,10 +746,10 @@
   <div class="numeros">
     <div class="numero"><b>6 de 6</b><span>etapas de IA testadas uma a uma pelo Codex dentro da caixa: roteiro em dois robôs, revisão de vídeo, crítica, a IA rodando programas e tradução.</span></div>
     <div class="numero"><b>1</b><span>assinatura só: dentro da caixa quem pensa é o Codex; o Claude virou um aviso que falha e diz quem chamou.</span></div>
-    <div class="numero"><b>3</b><span>travas medidas: placa de vídeo (já com caminho: Groq), download do YouTube e o avatar (sem saldo na API e sem o login da assinatura).</span></div>
+    <div class="numero"><b>3</b><span>travas medidas: placa de vídeo (já com caminho: Groq na transcrição e vozes sem placa), download do YouTube e o avatar (sem saldo na API e sem o login da assinatura).</span></div>
     <div class="numero"><b>8 GB</b><span>de teto para a caixa, ao lado de outros 3 serviços que seguiram no ar.</span></div>
   </div>
-  <p class="sub">Testes de 02/12/2026 no servidor da INEMA. O bot ligou e carregou os três fluxos e o comando novo; parou só por falta do bot novo do Telegram, que entrou no ar no mesmo dia. A caixa voltou sozinha depois de reiniciada. Uma rodada de ensaio do clima, sem publicar, passou o aviso de teste e parou no download do YouTube.</p>
+  <p class="sub">Testes de 02/12/2026 no servidor da INEMA. O bot ligou e carregou os três fluxos e o comando novo; parou só por falta do bot novo do Telegram, que entrou no ar no mesmo dia. A caixa voltou sozinha depois de reiniciada. Uma rodada de ensaio do clima, sem publicar, passou o aviso de teste e parou no download do YouTube. Em 03/12/2026 saíram três vídeos de teste inteiros, sem publicar: um reel curto, um reel de divulgação e um vídeo explicativo, cada um com uma voz e uma imagem no lugar do avatar.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">
@@ -728,7 +759,7 @@
     <details><summary>Preciso programar?</summary><p>Não. Você cola o pedido e a sua IA monta a caixa para os seus robôs. Você só diz sim.</p></details>
     <details><summary>Custa alguma coisa?</summary><p>O kit é grátis e aberto. O servidor alugado (cobrado por mês pelo provedor que você escolher) e a assinatura do Codex são seus, como qualquer serviço que você já usa.</p></details>
     <details><summary>Por que só o Codex?</summary><p>Para pagar uma assinatura só e saber exatamente quem pensa em cada etapa. A troca é por configuração: dá para voltar ao Claude tirando a cópia.</p></details>
-    <details><summary>Já dá para desligar o computador hoje?</summary><p>Ainda não para o vídeo inteiro. O bot novo já está no ar e a transcrição tem caminho escolhido (Groq, sem placa de vídeo, ainda não testado no servidor). Faltam o avatar com a voz (saldo na API do HeyGen ou o login da assinatura no servidor) e um caminho para o download do YouTube. Os robôs do radar viral também esperam a fila de publicação chegar ao servidor. Quando isso sair, o que está na caixa roda sem o seu computador.</p></details>
+    <details><summary>Já dá para desligar o computador hoje?</summary><p>Ainda não para o vídeo inteiro. O bot novo já está no ar, a transcrição pelo Groq e as vozes sem placa de vídeo já rodam no servidor, e três vídeos de teste saíram lá com uma imagem no lugar do rosto. Faltam o avatar do HeyGen (saldo na API ou o login da assinatura no servidor) e um caminho para o download do YouTube. Os robôs do radar viral também esperam a fila de publicação chegar ao servidor. Quando isso sair, o que está na caixa roda sem o seu computador.</p></details>
     <details><summary>Serve para outros robôs, além de vídeo?</summary><p>Sim. Qualquer robô que escolha a IA por configuração pode ir para a caixa do mesmo jeito.</p></details>
   </div>
 </div></div></section>
