@@ -16,3 +16,9 @@ FALTA (Nei):
 3. Rota de transcrição sem GPU + fonte do boletim sem YouTube (cookies? spark via Tailscale?) — bloqueia eventos e refazvideo na VPS.
 4. Login HeyGen em perfil novo na VPS (perfil copiado dá SIGTRAP — LIMITES 02/12).
 5. Conector Metricool no ~/.codex/config.toml (etapas metricool_* do eventos).
+
+## Publicação (02/12/2026, 21:10) — pedido "publcia no portal e no inema.vibe faz um video viral sobre o projeto na lives3"
+- Guia "Fábrica numa caixa" em guia/docker (PT/EN/ES) — commit dd3facf, Pages 200. Revisor: 6 → 6 → 8 (aprovado na 3ª).
+- Portal b2fd4c2 · inemabuscas 2401cbe · PRO 3c65d2e (card + quadro de projetos).
+- INEMA.VIBE tópico 4515 (MENU msg 4530; INEMA.VIP 306 msg 35249).
+- Vídeo lives3: cadeia `ev-fabrica-numa-caixa` (explicavideos/textos/fabrica-numa-caixa-lives3), fase 2 no continua (msg 2017 no v3).
