@@ -32,6 +32,39 @@ if (!FALA) sair(`${TITULO} sem texto para falar`);
 if (FALA.length > 4500) sair('bloco excede o teto local de 4500 caracteres');
 
 const VIA = (process.env.HEYGEN_VIA || 'api').trim();
+
+// HEYGEN_VIA=imagem (Nei, 03/12/2026: "em vez do heygen coloca uma imagem"): NADA vai ao HeyGen. A fala vira voz pelo
+// inema-voz (motor em AVATAR_IMAGEM_VOZ, sem cair em outro), por cima de uma imagem parada (AVATAR_IMAGEM, padrão o
+// emblema INEMA.club) com zoom lento. O mp4 fica em ~/.local/state/inema-motores/avatar-imagem/<id>.mp4 e o
+// heygen-baixar-vps.mjs entrega dali quando o chamador pede o download desse id.
+if (VIA === 'imagem') {
+  const { mkdirSync, writeFileSync, existsSync } = await import('node:fs');
+  const { randomBytes } = await import('node:crypto');
+  const motor = (process.env.AVATAR_IMAGEM_VOZ || 'edge').trim();
+  const img = process.env.AVATAR_IMAGEM || `${homedir()}/projetos/wifi/marca-inema-club/logo-inema-club-quadrado.png`;
+  if (!existsSync(img)) sair(`imagem do avatar não existe: ${img}`);
+  const pasta = `${homedir()}/.local/state/inema-motores/avatar-imagem`;
+  mkdirSync(pasta, { recursive: true });
+  const idLocal = randomBytes(16).toString('hex');
+  console.log(`${new Date().toISOString().slice(11, 19)} sem HeyGen: imagem + voz ${motor} para "${TITULO}", ${FALA.length} caracteres`);
+  if (SECO) { console.log(`SECO: imagem ${img}, voz ${motor}`); console.log(`RESULT: ${TITULO}`); process.exit(0); }
+  writeFileSync(`${pasta}/${idLocal}.txt`, FALA);
+  try {
+    const v = execFileSync('inema-voz', ['--texto-arquivo', `${pasta}/${idLocal}.txt`, '--saida', `${pasta}/${idLocal}.mp3`, '--motor', motor],
+      { encoding: 'utf8', timeout: 900_000 });
+    console.log(v.trim().split('\n').pop());
+    // 1920x1080, 25 fps, aac 48 kHz como o bloco do HeyGen; emblema no centro, fundo #0c0c10, zoom lento (até 1,08×)
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-loop', '1', '-framerate', '25', '-i', img, '-i', `${pasta}/${idLocal}.mp3`,
+      '-filter_complex', "[0:v]scale=900:900:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0c0c10,"
+        + "zoompan=z='min(1+0.0004*on,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=25,format=yuv420p[v]",
+      '-map', '[v]', '-map', '1:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-c:a', 'aac', '-ar', '48000', '-b:a', '192k',
+      '-shortest', `${pasta}/${idLocal}.mp4`], { timeout: 1_800_000 });
+  } catch (e) { sair(`avatar-imagem: ${String(e.stderr || e.stdout || e.message).slice(-300)}`); }
+  console.log(`ENVIADO create-v4/${idLocal}`);
+  console.log(`RESULT: ${TITULO}`);
+  process.exit(0);
+}
+
 const AVATAR = (process.env.HEYGEN_AVATAR_ID || '').trim();
 const VOZ = (process.env.HEYGEN_VOICE_ID || '').trim();
 const ENGINE = (process.env.HEYGEN_ENGINE || 'avatar_iii').trim();

@@ -49,6 +49,11 @@ services:
       VOZ_MOTORES: ${VOZ_MOTORES:-elevenlabs,edge}
       EDGE_VOZ: ${EDGE_VOZ:-pt-BR-AntonioNeural}
       KOKORO_VOZ: ${KOKORO_VOZ:-pm_alex}
+      # HEYGEN_VIA=imagem (Nei, 03/12/2026): sem HeyGen, imagem parada + voz do inema-voz no lugar do avatar.
+      AVATAR_IMAGEM_VOZ: ${AVATAR_IMAGEM_VOZ:-edge}
+      AVATAR_IMAGEM: ${AVATAR_IMAGEM:-}
+      # Transcrição sem GPU: Groq turbo na porta do Whisper residente (7871) e no explicavideos (transcriber≠whisper-local).
+      WHISPER_GROQ: ${WHISPER_GROQ:-1}
     volumes:
       # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
       - /home/nmaldaner/projetos:/home/nmaldaner/projetos
@@ -60,11 +65,17 @@ services:
       # Chaves e modelos (somente leitura). O wifi/.env do host é link para cá.
       - /home/nmaldaner/.config/inema:/home/nmaldaner/.config/inema:ro
       - /home/nmaldaner/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro
+      # Motor compartilhado do reel (promoavatar/montar-reel.py usa ~/.claude/skills/reel-edita-inema; cópia da spark).
+      - /home/nmaldaner/.claude/skills:/home/nmaldaner/.claude/skills:ro
       # Perfil do Chromium do estúdio HeyGen (login do Nei).
       - /home/nmaldaner/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot
       # Avatar pela API: o mesmo arquivo por cima dos dois estúdios (os repos não mudam).
       - ./heygen-api.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.mjs:ro
       - ./heygen-api.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.mjs:ro
+      # Download: id do modo imagem sai da pasta local; os outros seguem para o original do repo.
+      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:ro
+      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-estudio-baixar.mjs:ro
+      - /home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:/opt/inema/heygen-estudio-baixar.orig.mjs:ro
       # Estado do container (travas, ia.yaml convertidos, cota) sobrevive a rebuild.
       - estado:/home/nmaldaner/.local/state
     logging:

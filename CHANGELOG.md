@@ -8,6 +8,20 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.33.12 — 2026-12-03
+
+- **Voz sem GPU no container** (Nei, 03/12: "já crie estas opções dentro do contêiner"): `inema-voz`
+  (`deploy/docker/voz.py`) com ElevenLabs (clone do Nei), Fish, Edge TTS e Kokoro (CPU).
+- **Imagem no lugar do avatar** (Nei, 03/12: "em vez do heygen coloca uma imagem"): `HEYGEN_VIA=imagem` no
+  `heygen-api.mjs` não chama o HeyGen; gera a voz pelo `inema-voz` (motor em `AVATAR_IMAGEM_VOZ`, sem cair em
+  outro) por cima de uma imagem parada (`AVATAR_IMAGEM`, padrão o emblema INEMA.club) e devolve um id local.
+  `heygen-baixar-vps.mjs` entra por cima dos dois `heygen-estudio-baixar.mjs`: id local sai da pasta do estado,
+  o resto segue para o original. O padrão continua `HEYGEN_VIA=api`.
+- **Transcrição sem GPU**: `inema-whisper-groq` sobe na 127.0.0.1:7871 com o contrato do
+  `inemavox/whisper_daemon.py`, pelo Groq `whisper-large-v3-turbo` (rtex/r7ex/cardshorts usam essa porta).
+  No explicavideos basta `transcriber` ≠ `whisper-local` no config.
+- Compose monta `~/.claude/skills` (o `montar-reel.py` do promoavatar usa a skill `reel-edita-inema`).
+
 ## 0.32.12 — 2026-12-03
 
 - **Avatar na VPS pela API do HeyGen** (Nei, 02/12: "só por api usando o avatar tipo III"):

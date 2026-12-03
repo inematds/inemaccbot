@@ -59,6 +59,13 @@ echo "[inema-motores] timers ligados: '${MOTORES_TIMERS:-}' (vazio = nenhum)"
 supercronic -quiet /etc/inema-motores/crontab >"$BOT/state/supercronic.log" 2>&1 &
 CRON=$!
 
+# 5a. Transcrição sem GPU: o "Whisper residente" na 7871 (contrato do inemavox/whisper_daemon.py) pelo Groq turbo.
+#     rtex/r7ex/cardshorts procuram essa porta antes do Whisper local (Nei, 02/12/2026: Groq liberado na VPS6).
+if [ "${WHISPER_GROQ:-1}" = 1 ]; then
+  inema-whisper-groq --porta 7871 >"$BOT/state/whisper-groq.log" 2>&1 &
+  echo "[inema-motores] transcrição: Groq ${WHISPER_GROQ_MODELO:-whisper-large-v3-turbo} na 127.0.0.1:7871"
+fi
+
 # 5b. Pasta pública dos vídeos (o bot manda LINK, não anexo: vídeo passa de 50 MB).
 #     O compose publica a 8202 só em 127.0.0.1; o host a expõe na Tailscale.
 PUB="$(grep -E '^PUBLICO_DIR=' "$BOT/.env" 2>/dev/null | cut -d= -f2- || true)"

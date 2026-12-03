@@ -96,9 +96,11 @@ o avatar sai **só pela API do HeyGen, engine `avatar_iii`**, a transcrição va
 | Trava | Estado | O que destrava |
 |---|---|---|
 | Bot | ✅ @inemaccvps6bot no ar; entrega no chat do Nei testada | — |
-| Avatar **e voz** (todo motor tira a voz do avatar; a reserva chatterbox precisa de GPU) | ❌ carteira da API do HeyGen com **US$ 0,02**; OAuth da CLI `heygen` (créditos da assinatura) vencido, e a CLI não está na VPS | recarregar a carteira **ou** `heygen auth login --oauth` (com `HEYGEN_NO_BROWSER=1` a CLI imprime o link) numa CLI x86 na VPS |
+| Avatar do HeyGen | ❌ carteira da API do HeyGen com **US$ 0,02**; OAuth da CLI `heygen` (créditos da assinatura) vencido, e a CLI não está na VPS | recarregar a carteira **ou** `heygen auth login --oauth` (com `HEYGEN_NO_BROWSER=1` a CLI imprime o link) numa CLI x86 na VPS |
+| Voz sem GPU | ✅ `inema-voz`: ElevenLabs (clone do Nei), Edge, Kokoro (CPU); Fish sem chave na VPS | — |
+| Vídeo **sem** HeyGen (ensaio) | ✅ `HEYGEN_VIA=imagem`: imagem parada + voz do `inema-voz` no lugar do avatar (`AVATAR_IMAGEM_VOZ` escolhe o motor); testado em 03/12 no rtex, explicavideo e promoavatar | o padrão segue `api` |
+| Transcrição sem GPU | ✅ `inema-whisper-groq` na 7871 (Groq turbo) para rtex/r7ex/cardshorts; explicavideos com `transcriber` ≠ `whisper-local` | — |
 | Download do YouTube (refazvideo, boletim do clima) | ❌ "not a bot" em todos os clientes do yt-dlp (default, tv_simply, web_safari, mweb, android_vr — 03/12) | cookies de uma conta logada na VPS |
-| Transcrição sem GPU | 🟡 rota decidida (Groq turbo, US$ 0,04/h); falta ligar nos motores da VPS | variável no env do Docker |
 | yt-pub-x3 | ❌ não está na VPS | entrar no projeto do container, com banco próprio e vazio; falta decidir os canais (duas filas nos mesmos canais colidem) |
 | Metricool / Blotato | ⏸ depois | — |
 
@@ -116,4 +118,8 @@ o avatar sai **só pela API do HeyGen, engine `avatar_iii`**, a transcrição va
 - **HeyGen estúdio:** o perfil copiado da spark em 04/11 derruba o Chromium (SIGTRAP), dentro e fora
   do Docker; perfil novo abre normal. Falta o Nei logar o HeyGen num perfil novo na VPS (tela `:99`).
   Até lá as fases de estúdio (promoavatar `estudio`, avatar do explicavideo/rtex/eventos) param ali.
+- **Comando à mão** (`docker compose exec motores …`) não carrega o ambiente do bot: rode
+  `. ~/.local/state/inema-motores/ambiente.sh` antes, senão o crítico do rtex cai no `claude` desativado.
+- **Ensaio sem HeyGen:** `docker compose exec -e HEYGEN_VIA=imagem -e AVATAR_IMAGEM_VOZ=edge motores …`
+  (elevenlabs | edge | kokoro | fish) — vale para explicavideos `bot/avatar.sh` e `rtex.py fazer`.
 - **Telethon**: nunca copiar a sessão da spark (AUTH_KEY_DUPLICATED derruba as duas).

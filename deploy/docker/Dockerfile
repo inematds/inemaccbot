@@ -78,7 +78,8 @@ COPY timer.sh /usr/local/bin/inema-timer
 COPY codex-ia.py /usr/local/bin/inema-codex-ia
 COPY crontab /etc/inema-motores/crontab
 COPY voz.py /usr/local/bin/inema-voz
-RUN chmod +x /usr/local/bin/claude /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia /usr/local/bin/inema-voz
+COPY whisper-groq.py /usr/local/bin/inema-whisper-groq
+RUN chmod +x /usr/local/bin/claude /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia /usr/local/bin/inema-voz /usr/local/bin/inema-whisper-groq
 
 USER nmaldaner
 ENV HOME=/home/nmaldaner \
