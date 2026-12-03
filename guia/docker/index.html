@@ -302,7 +302,7 @@
   .jeito .diag{margin-bottom:6px}
   .ver-fluxo{font:600 .85rem Sora,sans-serif;text-decoration:none}
   @media (max-width:900px){
-    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1"}
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "f2" "bot" "f1"}
     .fluxo{grid-template-columns:1fr}
     .fluxo-diag{position:static;max-width:380px;margin:0 auto;width:100%}
   }
@@ -310,8 +310,9 @@
   .hero .wrap{align-items:start}
   .h-top .lead{margin-top:18px}
   .h-bot{align-self:start}
+  .hero .f2,.hero .f1{align-self:start}  /* banner sempre no topo (Nei, 02/12) */
   .hero .f1{align-self:start}
-  .hero .f2{align-self:center}
+  .hero .f2{align-self:start;margin-top:6px}
   .fluxo-baixo{max-width:420px;margin:26px auto 0}
   .passos{grid-template-columns:1fr !important;max-width:860px}
   .kicker{font:800 .8rem Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amb-t);margin-bottom:10px}
@@ -394,7 +395,7 @@
       <span class="marcao"><span class="vigia">inemaccbot</span> <span class="esp">completo, num Docker</span></span><span class="vh">: </span>
       <span class="manchete"><span class="l">Instale o bot com 6 sistemas de vídeo.</span> <span class="l">Tudo pronto num Docker.</span> <span class="l"><em>Numa VPS, pelo Codex.</em></span></span>
     </h1>
-    <p class="lead">Este kit instala o inemaccbot (o bot de pedidos no Telegram) junto com promoavatar, explicavideos, refazvideo, rtex, radar viral e eventos extremos, todos dentro de um Docker numa VPS (um computador alugado num data center, ligado sempre). Tudo pensa pela assinatura do Codex, e continua rodando com o seu computador desligado. Montamos no servidor da INEMA em 02/12/2026: a caixa já liga e a IA já trabalha dentro dela, mas o vídeo inteiro ainda não sai sozinho. Faltam 3 travas (placa de vídeo, YouTube e o login do avatar) e o seu bot novo no Telegram; mostramos cada um.</p>
+    <p class="lead">Este kit instala o inemaccbot (o bot de pedidos no Telegram) junto com promoavatar, explicavideos, refazvideo, rtex, radar viral e eventos extremos, todos dentro de um Docker numa VPS (um computador alugado num data center, ligado sempre). Tudo pensa pela assinatura do Codex, e continua rodando com o seu computador desligado.</p>
   </div>
   <figure class="f2"><img src="assets/banner.jpg" alt="inemaccbot completo num Docker: bot e sistemas de vídeo numa VPS, 24 horas, pelo Codex" width="1400" height="788"></figure>
   <div class="h-bot">

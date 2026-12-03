@@ -302,7 +302,7 @@
   .jeito .diag{margin-bottom:6px}
   .ver-fluxo{font:600 .85rem Sora,sans-serif;text-decoration:none}
   @media (max-width:900px){
-    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1"}
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "f2" "bot" "f1"}
     .fluxo{grid-template-columns:1fr}
     .fluxo-diag{position:static;max-width:380px;margin:0 auto;width:100%}
   }
@@ -310,8 +310,9 @@
   .hero .wrap{align-items:start}
   .h-top .lead{margin-top:18px}
   .h-bot{align-self:start}
+  .hero .f2,.hero .f1{align-self:start}  /* banner sempre no topo (Nei, 02/12) */
   .hero .f1{align-self:start}
-  .hero .f2{align-self:center}
+  .hero .f2{align-self:start;margin-top:6px}
   .fluxo-baixo{max-width:420px;margin:26px auto 0}
   .passos{grid-template-columns:1fr !important;max-width:860px}
   .kicker{font:800 .8rem Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amb-t);margin-bottom:10px}
@@ -394,7 +395,7 @@
       <span class="marcao"><span class="vigia">inemaccbot</span> <span class="esp">complete, in one Docker</span></span><span class="vh">: </span>
       <span class="manchete"><span class="l">Install the bot with 6 video systems.</span> <span class="l">Everything ready in one Docker.</span> <span class="l"><em>On a VPS, through Codex.</em></span></span>
     </h1>
-    <p class="lead">This kit installs inemaccbot (the Telegram request bot) together with promoavatar, explicavideos, refazvideo, rtex, viral radar and extreme events, all inside a Docker on a VPS (a rented computer in a data center, always on). Everything thinks through your Codex subscription, and keeps running with your computer turned off. We set it up on the INEMA server on Dec 2, 2026: the box already starts and the AI already works inside it, but a full video doesn't come out on its own yet. 3 blockers remain (graphics card, YouTube, and the avatar login) plus your new Telegram bot; we show each one.</p>
+    <p class="lead">This kit installs inemaccbot (the Telegram request bot) together with promoavatar, explicavideos, refazvideo, rtex, viral radar and extreme events, all inside a Docker on a VPS (a rented computer in a data center, always on). Everything thinks through your Codex subscription, and keeps running with your computer turned off.</p>
   </div>
   <figure class="f2"><img src="../assets/banner-en.jpg" alt="Complete inemaccbot in one Docker: bot and video systems on a VPS, 24 hours, through Codex" width="1400" height="788"></figure>
   <div class="h-bot">
