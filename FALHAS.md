@@ -1,3 +1,4 @@
+| 2026-12-02 | Guia guia/docker mostrava CSS como texto no topo (regras acrescentadas DEPOIS do `</style>` ao remontar head+css+body) | ao anexar CSS num pedaço extraído, conferir `grep -c "</style>"` = 1 e que ele é a última linha do bloco; captura 390 px antes do revisor | prompt |
 | 2026-12-02 | rodar.sh do eventos parou no container com `cp: option --update doesn't allow an argument` | base da imagem de node:22-bookworm (coreutils 9.1) para node:22-trixie (9.7) | infra |
 | 2026-12-02 | Chromium com janela (estúdio HeyGen) morria com SIGTRAP no container inema-motores | criar ~/.config do usuário na imagem antes dos volumes montarem subpastas (senão nasce root e o crashpad não grava) | infra |
 | 2026-11-21 | Os exemplos de código do guia alargavam a página no celular | Permitir que as colunas encolham e manter a rolagem das linhas longas dentro do bloco de código | prompt |

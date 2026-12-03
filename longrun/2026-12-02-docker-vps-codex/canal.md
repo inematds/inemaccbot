@@ -14,3 +14,9 @@ Formato: `- AAAA-MM-DD HH:MM · fato|aprendizado|glossário|armadilha · texto`
 - heygen-perfil.mjs chromeMaisNovo procura chrome-linux / chrome-linux-arm64, não chrome-linux64 (x86 novo) → HEYGEN_CHROME no compose.
 - explicavideos/bot/{avatar,entrega}.sh e finviral/auto/rodar.sh usam systemd-run → substituto em /usr/local/bin/systemd-run.
 - Vídeo final vai como LINK (PUBLICO_URLS); http.server 8202 no container, 127.0.0.1 no host, tailscale serve --tcp 8202.
+
+## 02/12 21:15 — publicação (guia/portal/VIBE/vídeo)
+- Guia: guia/docker/{,en/,es/}index.html montado de pedaços no scratchpad (head.pt + css + body.pt + js); EN/ES via inema-traduz. Placeholder de vídeo = marca VIDEO + bloco PREVIA-VIDEO (a fase 2 troca os dois).
+- Armadilha: CSS acrescentado depois do `</style>` aparece como texto (2ª rodada do revisor). Inserir antes.
+- Codex conta padrão bateu limite às 21h (volta 23:00); banners/capa saíram com CODEX_HOME=~/.codex-2. Atenção: o container da VPS usa a conta inematds — limite de uso também trava a caixa.
+- Vídeo: explicavideos/textos/fabrica-numa-caixa (FATOS, roda.sh, avatar-fila.sh = bot/avatar.sh atual + trava local) e fabrica-numa-caixa-lives3 (pedido.txt, regras.md, CONTINUAR.md). Pasta textos/ é ignorada no git do explicavideos.
