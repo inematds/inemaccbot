@@ -31,6 +31,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # yt-dlp como módulo do Python do sistema (os motores chamam `python3 -m yt_dlp` e `yt-dlp`).
 RUN pip3 install --no-cache-dir --break-system-packages yt-dlp
 
+# Voz sem GPU (Nei, 03/12/2026): Edge TTS (serviço da Microsoft) e Kokoro local em CPU
+# (kokoro-onnx, modelo de 82M parâmetros, ~340 MB em /opt/kokoro). ElevenLabs e Fish são API
+# (urllib, sem pacote). Tudo pelo comando `inema-voz` (voz.py).
+ARG KOKORO_URL=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+RUN pip3 install --no-cache-dir --break-system-packages edge-tts kokoro-onnx soundfile \
+    && mkdir -p /opt/kokoro \
+    && curl -fsSL -o /opt/kokoro/kokoro-v1.0.onnx "${KOKORO_URL}/kokoro-v1.0.onnx" \
+    && curl -fsSL -o /opt/kokoro/voices-v1.0.bin "${KOKORO_URL}/voices-v1.0.bin" \
+    && chmod -R a+rX /opt/kokoro
+
 # Codex CLI (assinatura ChatGPT; o login vem do ~/.codex montado).
 RUN npm install -g @openai/codex@${CODEX_VERSAO} && codex --version
 
@@ -67,7 +77,8 @@ COPY entrypoint.sh /usr/local/bin/inema-entrypoint
 COPY timer.sh /usr/local/bin/inema-timer
 COPY codex-ia.py /usr/local/bin/inema-codex-ia
 COPY crontab /etc/inema-motores/crontab
-RUN chmod +x /usr/local/bin/claude /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia
+COPY voz.py /usr/local/bin/inema-voz
+RUN chmod +x /usr/local/bin/claude /usr/local/bin/systemd-run /usr/local/bin/inema-entrypoint /usr/local/bin/inema-timer /usr/local/bin/inema-codex-ia /usr/local/bin/inema-voz
 
 USER nmaldaner
 ENV HOME=/home/nmaldaner \

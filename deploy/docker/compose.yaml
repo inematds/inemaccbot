@@ -45,6 +45,10 @@ services:
       HEYGEN_ENGINE: avatar_iii
       HEYGEN_AVATAR_ID: ${HEYGEN_AVATAR_ID:-}
       HEYGEN_VOICE_ID: ${HEYGEN_VOICE_ID:-}
+      # Voz sem GPU (inema-voz): ordem de tentativa e vozes fixas das reservas.
+      VOZ_MOTORES: ${VOZ_MOTORES:-elevenlabs,edge}
+      EDGE_VOZ: ${EDGE_VOZ:-pt-BR-AntonioNeural}
+      KOKORO_VOZ: ${KOKORO_VOZ:-pm_alex}
     volumes:
       # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
       - /home/nmaldaner/projetos:/home/nmaldaner/projetos
