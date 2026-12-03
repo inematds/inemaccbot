@@ -4,6 +4,8 @@ Pedido do Nei (02/12/2026): rodar o **inemaccbot** com **promoavatar**, **explic
 **refazvideo**, **rtex**, **radar-viral** e **eventosextremos** num Docker numa VPS, **usando o
 Codex para tudo**.
 
+📖 Guia para leigos ("Fábrica numa caixa", PT/EN/ES): https://inematds.github.io/inemaccbot/guia/docker/
+
 - **Onde:** VPS6 (4 vCPU, 15 GB, sem GPU; IP e chave em `~/projetos/wifi/VPS.md`, fora deste repo público), container `inema-motores`.
 - **IA:** só Codex (assinatura ChatGPT, conta inematds, `~/.codex` do nmaldaner montado).
   Não há Claude no container: `claude` é um aviso que sai com 127 e diz qual passo trocar.
@@ -72,6 +74,8 @@ docker compose exec motores codex login status
 - `systemd-run` substituto: `--scope` em primeiro plano, serviço destacado com `WorkingDirectory`/`--setenv`.
 - Link do vídeo: `http://<ip-tailscale>:8202/…` abre pela tailnet; a 8202 no IP público fica fechada.
 - OpenBot, Nod e open-webui seguem de pé (VPS com 11 GB disponíveis).
+- Ensaio do clima (eventosextremospub, sem publicar, sem bot, sem avatar, sem git): passou o aviso de teste e parou no
+  download do boletim — YouTube "Sign in to confirm you're not a bot" (ver abaixo).
 
 ## Comportamentos do container que é bom saber
 

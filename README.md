@@ -12,6 +12,8 @@ O INEMACCBOT é o sucessor do `inemaccvbot`.
 
 Guia completo (landing + passo a passo): **https://inematds.github.io/inemaccbot/guia/**
 
+Fábrica numa caixa (o bot e os robôs de vídeo num servidor alugado, em Docker, só com o Codex): **https://inematds.github.io/inemaccbot/guia/docker/**
+
 Mapa da arquitetura (diagramas do bot, do `promoavatar` e do `promoavatar3`, os arquivos de
 configuração e onde alterar cada coisa): **https://inematds.github.io/inemaccbot/guia/arquitetura.html**
 

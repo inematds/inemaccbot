@@ -12,6 +12,8 @@ INEMACCBOT is the successor to `inemaccvbot`.
 
 Complete guide (landing page + step-by-step instructions): **https://inematds.github.io/inemaccbot/guia/en/**
 
+Factory in a box (the bot and the video robots on a rented server, in Docker, Codex only): **https://inematds.github.io/inemaccbot/guia/docker/en/**
+
 Architecture map (diagrams of the bot, `promoavatar`, and `promoavatar3`, the configuration files, and where to change each thing): **https://inematds.github.io/inemaccbot/guia/en/arquitetura.html**
 
 **Status: steps 0 to 5 complete, plus the domain workflows.** The queue is durable (SQLite in WAL mode, lease with heartbeat, drain, atomic claim), the gateway talks to Telegram, the skills run as agents (`transcrever`, `dublar`, `explicativo`, `curso`, `demo`, `reel`, `reelinematds`), and the workflow engine runs pipelines with state by phase and target, a frozen definition, a human gate, and resumption. v1 (`inemaccvbot`, `mkivideos`, `mkitexto`) is turned off.
