@@ -407,7 +407,7 @@
     <ul class="fatos">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free and open kit, for people who already use INEMA's video robots (or want to start with them). No coding: you paste a request into your AI.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>You need a rented server and a Codex subscription (the ChatGPT one).</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 2, 2026: 6 out of 6 AI steps tested one by one worked through Codex. A video from start to finish not yet: 3 blockers and the new bot remain.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 2, 2026: 6 out of 6 AI steps tested one by one worked through Codex. A video from start to finish not yet: 2 blockers remain, the avatar and the YouTube download (the graphics card one already has a path: Groq, not yet tested on the server).</span></li>
     </ul>
   </div>
   <figure class="f1"><img src="../assets/hero.jpg" alt="Server working at night while the laptop at home is closed" width="1100" height="618"></figure>
@@ -474,7 +474,7 @@
     </article>
     <article class="passo">
       <header><span class="n">4</span><h3>Turn on the bot and pick the schedules</h3></header>
-      <div class="quem"><span class="tag">You</span><p>Create a new Telegram bot for the server (your AI guides you through BotFather, Telegram's official robot that creates bots) and say which scheduled robots the box takes over. This part hasn't been done on our server yet.</p></div>
+      <div class="quem"><span class="tag">You</span><p>Create a new Telegram bot for the server (your AI guides you through BotFather, Telegram's official robot that creates bots) and say which scheduled robots the box takes over. On our server, done on Dec 2, 2026: the new bot is already live.</p></div>
       <p class="porque"><span>Why</span>The same bot on two machines loses messages. The same schedule on two machines publishes the video twice.</p>
     </article>
   </div>
@@ -495,7 +495,7 @@
 <g class="nd" data-dwell="800" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Request on Telegram</text><text class="s" x="16" y="43">one command with the video topic</text></g>
 <g class="nd" data-dwell="1000" transform="translate(30,118)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Codex writes</text><text class="s" x="16" y="43">script and video hook</text></g>
 <g class="nd wait" data-dwell="2400" data-checks="waiting for you|waiting for you|approved ✓" data-pref="gate:" transform="translate(30,230)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · You approve</text><text class="s" x="16" y="43">nothing spends credit without your yes</text></g>
-<g class="nd" data-dwell="1000" transform="translate(30,328)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Avatar and assembly</text><text class="s" x="16" y="43">avatar studio + video editor</text></g>
+<g class="nd" data-dwell="1000" transform="translate(30,328)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Avatar and assembly</text><text class="s" x="16" y="43">avatar (HeyGen) + video editor</text></g>
 <g class="nd" data-dwell="1400" transform="translate(30,426)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">5 · The link arrives</text><text class="s" x="16" y="43">opens only on your devices</text></g>
 <text class="ping" x="180" y="524" text-anchor="middle" data-ping></text>
 <circle class="ring" r="20"/><circle class="tok" r="9"/>
@@ -571,8 +571,8 @@
   <table class="tabela">
     <thead><tr><th>System</th><th>What it does</th><th>Through Codex?</th><th>State today</th></tr></thead>
     <tbody>
-      <tr><th data-l="System">Request bot</th><td data-l="What it does">receives the request and returns the link</td><td data-l="Through Codex?">yes</td><td data-l="State today">starts and loads everything; the new Telegram bot is missing</td></tr>
-      <tr><th data-l="System">Reels and explainers</th><td data-l="What it does">script, avatar and assembly</td><td data-l="Through Codex?">yes</td><td data-l="State today">the avatar studio needs a new login on the server</td></tr>
+      <tr><th data-l="System">Request bot</th><td data-l="What it does">receives the request and returns the link</td><td data-l="Through Codex?">yes</td><td data-l="State today">starts and loads everything; new bot live since Dec 2, 2026</td></tr>
+      <tr><th data-l="System">Reels and explainers</th><td data-l="What it does">script, avatar and assembly</td><td data-l="Through Codex?">yes</td><td data-l="State today">the avatar is produced through the HeyGen API; it needs a balance or the subscription login</td></tr>
       <tr><th data-l="System">Remade video</th><td data-l="What it does">starts from a reference video</td><td data-l="Through Codex?">yes</td><td data-l="State today">YouTube blocks the download from the server</td></tr>
       <tr><th data-l="System">Weather</th><td data-l="What it does">daily weather video</td><td data-l="Through Codex?">yes</td><td data-l="State today">tested up to the download: YouTube blocked it</td></tr>
       <tr><th data-l="System">Viral radar</th><td data-l="What it does">5 niches, one video per day</td><td data-l="Through Codex?">yes</td><td data-l="State today">the publishing queue is still on the other computer</td></tr>
@@ -586,17 +586,17 @@
   <h2>Two questions before changing the factory</h2>
   <div class="questao" id="nao-cabe">
   <h3 class="q-tit"><span>1</span>What doesn't fit in the box?</h3>
-  <p class="sub">A cheap rented server has no graphics card, and some sites distrust servers. We measured three blockers on setup day (graphics card, YouTube and the avatar login); each has a path, and the choice is up to whoever uses it.</p>
+  <p class="sub">A cheap rented server has no graphics card, and some sites distrust servers. We measured three blockers on setup day (graphics card, YouTube and the avatar: no balance on the API and no subscription login); the graphics card one already has a path (Groq), the avatar depends on a balance or the subscription login, and YouTube has no path yet.</p>
   <figure class="largo m"><img src="../assets/q-gpu.jpg" alt="A powerful graphics card outside a box, as a piece that didn't fit" loading="lazy" width="1100" height="733"></figure>
   <div class="duas">
     <div class="bloco">
       <h3>Graphics card and sites that distrust</h3>
-      <p>Transcribing audio with the large model and generating voice on your own computer need a graphics card. In the box, the ways out are a smaller model on the processor, sending that step back to your home computer over the private network, or a paid service.</p>
+      <p>Transcribing audio with the large model and generating voice on your own computer need a graphics card. In the box, the ways out are a smaller model on the processor, sending that step back to your home computer over the private network, or a paid service. We chose the paid service Groq (see the table below).</p>
       <p class="medido">The YouTube download from the server stopped at "confirm you're not a robot" (Dec 2, 2026).</p>
     </div>
     <div class="bloco">
       <h3>Logins only you can do</h3>
-      <p>The avatar studio opens in a browser with your login. The login copied from your home computer crashed the browser on the server, inside and outside the box; a new browser opens normally. You only need to sign in once.</p>
+      <p>On the server, the avatar no longer uses the studio browser: it is produced through the HeyGen API. That API can be paid for in two ways: with a prepaid balance, or with your subscription credits, connected by a one-time login (also without a browser on the server). You still need to choose one of the two.</p>
       <p class="medido">The box doesn't store passwords: the logins stay on the server, outside it.</p>
     </div>
   </div>
@@ -644,8 +644,35 @@
         <li><div><strong>Running what needs a graphics card.</strong><span>That step goes somewhere else, and you choose where.</span></div></li>
         <li><div><strong>Downloading from YouTube from the server.</strong><span>Blocked in our test.</span></div></li>
         <li><div><strong>Turning off the home schedules on its own.</strong><span>Flipping the switch is your decision, robot by robot.</span></div></li>
-        <li><div><strong>Working without any login from you.</strong><span>Telegram and the avatar studio need you once.</span></div></li>
+        <li><div><strong>Work without any login from you.</strong><span>Telegram asks for you once, and the avatar needs a balance on the HeyGen API or your subscription login.</span></div></li>
       </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="sem-placa"><div class="wrap">
+  <p class="kicker">No graphics card</p>
+  <h2>Transcription and avatar without a graphics card</h2>
+  <p class="sub">The rented server has no graphics card. That is why transcription and the avatar come from outside services, paid by usage. Whisper is the program that turns speech into text; Groq and Gemini are pay-per-use services (for Gemini, the price per hour is an approximate calculation). On our server we chose a paid service, so we don't depend on the home computer.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Transcription</th><th>Price per hour of audio</th><th>Marks the second of each sentence (for the subtitles)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><th>Groq, whisper-large-v3-turbo</th><td><strong>US$ 0.04</strong> (charges a minimum of 10 s per request)</td><td>Yes, comes ready</td><td><strong>Chosen.</strong> The weather robot already uses it on the home computer; on the server, not tested yet.</td></tr>
+        <tr><th>Gemini 3.1 Flash-Lite</th><td>about US$ 0.045 (US$ 0.50 per 11 hours of audio), plus the response text</td><td>Not tested by us</td><td>Backup</td></tr>
+        <tr><th>Groq, whisper-large-v3</th><td>US$ 0.111</td><td>Yes</td><td>More expensive; the turbo is enough for the subtitles</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sub">A 10-minute video costs less than 1 US cent. Prices checked on Dec 2, 2026 on the official pages of <a href="https://groq.com/pricing" target="_blank" rel="noopener">Groq</a> and <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Gemini</a>; they may change.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Avatar: through the HeyGen API</h3>
+      <p class="mut">On the server, the avatar doesn't go through the browser studio: it is requested directly from the HeyGen API (programmatic access, without opening the site), on Avatar III: about US$ 1 per minute on our account, taken from a prepaid balance separate from the subscription. The other route, also without a browser, uses the subscription credits with a one-time login.</p>
+    </div>
+    <div class="bloco">
+      <h3>Where it stands today (Dec 2, 2026)</h3>
+      <p class="mut">Decided: API, Avatar III. But the API's prepaid balance is at zero and the subscription login hasn't been done on the server yet, so the avatar doesn't come out there yet. The YouTube download is still blocked on the server, with or without transcription.</p>
     </div>
   </div>
 </div></section>
@@ -688,10 +715,10 @@
   <div class="numeros">
     <div class="numero"><b>6 of 6</b><span>AI steps tested one by one through Codex inside the box: script in two robots, video review, critique, the AI running programs and translation.</span></div>
     <div class="numero"><b>1</b><span>subscription only: inside the box, Codex does the thinking; Claude became a warning that fails and says who called it.</span></div>
-    <div class="numero"><b>3</b><span>blockers measured: graphics card, YouTube download and the avatar studio login.</span></div>
+    <div class="numero"><b>3</b><span>measured blockers: graphics card (already with a path: Groq), YouTube download and the avatar (no balance on the API and no subscription login).</span></div>
     <div class="numero"><b>8 GB</b><span>cap for the box, next to 3 other services that stayed on.</span></div>
   </div>
-  <p class="sub">Tests from Dec 2, 2026 on the INEMA server. The bot started and loaded the three flows and the new command; it stopped only for lack of the new Telegram bot, as expected. The box came back on its own after a restart. A weather rehearsal run, without publishing, passed the test notice and stopped at the YouTube download.</p>
+  <p class="sub">Tests from Dec 2, 2026 on the INEMA server. The bot started and loaded the three flows and the new command; it stopped only for lack of the new Telegram bot, which went live the same day. The box came back on its own after a restart. A weather rehearsal run, without publishing, passed the test notice and stopped at the YouTube download.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">
@@ -701,7 +728,7 @@
     <details><summary>Do I need to code?</summary><p>No. You paste the request and your AI builds the box for your robots. You only say yes.</p></details>
     <details><summary>Does it cost anything?</summary><p>The kit is free and open. The rented server (billed monthly by the provider you choose) and the Codex subscription are yours, like any service you already use.</p></details>
     <details><summary>Why Codex only?</summary><p>To pay for one subscription only and know exactly who thinks at each step. The swap is through configuration: you can go back to Claude by removing the copy.</p></details>
-    <details><summary>Can I turn off my computer today?</summary><p>Not yet for the whole video: the 3 blockers remain (a place with a graphics card for transcription and voice, a path for the YouTube download and the avatar login on the server) and your new Telegram bot. The viral radar robots also wait for the publishing queue to reach the server. When that's done, what's in the box runs without your computer.</p></details>
+    <details><summary>Can I turn off my computer today?</summary><p>Not for the whole video yet. The new bot is already live and transcription has a chosen path (Groq, no graphics card, not yet tested on the server). Still missing are the avatar with the voice (a balance on the HeyGen API or the subscription login on the server) and a way to download from YouTube. The viral radar bots are also waiting for the publishing queue to reach the server. Once that's done, what's in the box runs without your computer.</p></details>
     <details><summary>Does it work for other robots, besides video?</summary><p>Yes. Any robot that picks its AI through configuration can go into the box the same way.</p></details>
   </div>
 </div></div></section>

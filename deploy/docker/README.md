@@ -87,6 +87,21 @@ docker compose exec motores codex login status
 - **`HEYGEN_CHROME`** fixa um Chrome só (1248) para o perfil do HeyGen, para bot (Playwright 1.57)
   e rtex (1.64) não abrirem o perfil com versões diferentes.
 
+## O que falta para a VPS rodar vídeos (03/12/2026)
+
+Decisões do Nei (02/12): a VPS6 é um **sistema independente** (nada muda na spark; não há "virada"),
+o avatar sai **só pela API do HeyGen, engine `avatar_iii`**, a transcrição vai para o **Groq
+`whisper-large-v3-turbo`**, e Metricool/Blotato ficam para depois.
+
+| Trava | Estado | O que destrava |
+|---|---|---|
+| Bot | ✅ @inemaccvps6bot no ar; entrega no chat do Nei testada | — |
+| Avatar **e voz** (todo motor tira a voz do avatar; a reserva chatterbox precisa de GPU) | ❌ carteira da API do HeyGen com **US$ 0,02**; OAuth da CLI `heygen` (créditos da assinatura) vencido, e a CLI não está na VPS | recarregar a carteira **ou** `heygen auth login --oauth` (com `HEYGEN_NO_BROWSER=1` a CLI imprime o link) numa CLI x86 na VPS |
+| Download do YouTube (refazvideo, boletim do clima) | ❌ "not a bot" em todos os clientes do yt-dlp (default, tv_simply, web_safari, mweb, android_vr — 03/12) | cookies de uma conta logada na VPS |
+| Transcrição sem GPU | 🟡 rota decidida (Groq turbo, US$ 0,04/h); falta ligar nos motores da VPS | variável no env do Docker |
+| yt-pub-x3 | ❌ não está na VPS | entrar no projeto do container, com banco próprio e vazio; falta decidir os canais (duas filas nos mesmos canais colidem) |
+| Metricool / Blotato | ⏸ depois | — |
+
 ## O que ainda não funciona na VPS (e por quê)
 
 - **Sem GPU:** Whisper large-v3, voz local (chatterbox) e o inemaimg/flux do promoavatar não rodam

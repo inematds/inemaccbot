@@ -38,6 +38,13 @@ services:
       # Um Chrome só para o perfil do HeyGen (bot usa Playwright 1.57, rtex 1.64): Chrome velho
       # abrindo perfil que o novo já abriu cai com SIGTRAP (ver scripts/heygen-perfil.mjs).
       HEYGEN_CHROME: /home/nmaldaner/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
+      # Avatar na VPS = API do HeyGen, Avatar III (Nei, 02/12/2026). O heygen-api.mjs entra por cima
+      # dos dois estúdios (volumes abaixo). HEYGEN_VIA: api (saldo pré-pago) | creditos (CLI OAuth).
+      # Avatar e voz: HEYGEN_AVATAR_ID / HEYGEN_VOICE_ID no .env desta pasta.
+      HEYGEN_VIA: ${HEYGEN_VIA:-api}
+      HEYGEN_ENGINE: avatar_iii
+      HEYGEN_AVATAR_ID: ${HEYGEN_AVATAR_ID:-}
+      HEYGEN_VOICE_ID: ${HEYGEN_VOICE_ID:-}
     volumes:
       # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
       - /home/nmaldaner/projetos:/home/nmaldaner/projetos
@@ -51,6 +58,9 @@ services:
       - /home/nmaldaner/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro
       # Perfil do Chromium do estúdio HeyGen (login do Nei).
       - /home/nmaldaner/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot
+      # Avatar pela API: o mesmo arquivo por cima dos dois estúdios (os repos não mudam).
+      - ./heygen-api.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.mjs:ro
+      - ./heygen-api.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.mjs:ro
       # Estado do container (travas, ia.yaml convertidos, cota) sobrevive a rebuild.
       - estado:/home/nmaldaner/.local/state
     logging:

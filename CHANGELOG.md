@@ -8,6 +8,17 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.32.12 — 2026-12-03
+
+- **Avatar na VPS pela API do HeyGen** (Nei, 02/12: "só por api usando o avatar tipo III"):
+  `deploy/docker/heygen-api.mjs` entra por bind-mount por cima de `explicavideos/engine/heygen-studio.mjs`
+  e `rtex/heygen/heygen-studio.mjs` só dentro do container (os repos e a spark seguem no estúdio).
+  Mesma linha de comando e mesma saída (`create-v4/<id>`, `RESULT:`); `HEYGEN_VIA=api|creditos`,
+  engine `avatar_iii`, `HEYGEN_AVATAR_ID`/`HEYGEN_VOICE_ID` no `.env` do docker; confere o saldo antes
+  e para sem cobrar quando não cobre a fala.
+- README do docker: tabela "O que falta para a VPS rodar vídeos". Guia `guia/docker` (PT/EN/ES):
+  seção "Transcrição e avatar sem placa de vídeo" (tabela Groq × Gemini com preços de 02/12/2026).
+
 ## 0.31.12 — 2026-12-02
 
 - **Docker na VPS6, tudo pelo Codex** (`deploy/docker/`, pedido do Nei): container
