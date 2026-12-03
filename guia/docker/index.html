@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <!--
-  Guia (PT) do kit "Fábrica numa caixa" (deploy Docker do inemaccbot + motores numa VPS, só Codex). Versões: en/ e es/.
+  Guia (PT) do kit "inemaccbot completo num Docker" (antes "Fábrica numa caixa") (deploy Docker do inemaccbot + motores numa VPS, só Codex). Versões: en/ e es/.
   Números: seção #prova (testes de 02/12/2026, deploy/docker/README.md).
 -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fábrica numa caixa — seus robôs de vídeo num servidor alugado, só com o Codex</title>
-<meta name="description" content="Kit grátis do INEMA. Seus robôs de vídeo só trabalham com o seu computador ligado. A fábrica numa caixa leva o bot e os motores para um servidor alugado, numa caixa Docker, pensando só pela assinatura do Codex.">
-<meta property="og:title" content="Fábrica numa caixa — você desliga o PC, a fábrica segue no ar">
+<title>Instale o inemaccbot completo: o bot e 6 sistemas de vídeo prontos num Docker</title>
+<meta name="description" content="Kit grátis do INEMA. Você cria um Docker numa VPS com o inemaccbot e 6 sistemas de vídeo já instalados (promoavatar, explicavideos, refazvideo, rtex, radar viral e eventos extremos), tudo rodando pelo Codex da sua assinatura, mesmo com o seu computador desligado.">
+<meta property="og:title" content="Instale o inemaccbot completo: o bot e 6 sistemas de vídeo prontos num Docker">
 <meta property="og:description" content="Seus robôs de vídeo num servidor, 24 horas, só com o Codex. Kit grátis no inema.club, direto na internet.">
 <meta property="og:image" content="https://inematds.github.io/inemaccbot/guia/docker/assets/banner.jpg">
 <link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/inemaccbot/guia/docker/">
@@ -391,12 +391,12 @@
 <header class="hero" id="top"><div class="wrap">
   <div class="h-top">
     <h1>
-      <span class="marcao"><span class="vigia">Fábrica</span> <span class="esp">numa caixa</span></span><span class="vh">: </span>
-      <span class="manchete"><span class="l">Você desliga o PC.</span> <span class="l">A fábrica segue no ar.</span> <span class="l"><em>Tudo pelo Codex.</em></span></span>
+      <span class="marcao"><span class="vigia">inemaccbot</span> <span class="esp">completo, num Docker</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">Instale o bot com 6 sistemas de vídeo.</span> <span class="l">Tudo pronto num Docker.</span> <span class="l"><em>Numa VPS, pelo Codex.</em></span></span>
     </h1>
-    <p class="lead">Seus robôs de vídeo só trabalham enquanto o seu computador está ligado. A fábrica numa caixa leva o bot e os robôs de vídeo para um servidor alugado (um computador num data center, ligado sempre), dentro de uma caixa fechada (Docker), e faz tudo pensar pela assinatura do Codex. Montamos no servidor da INEMA em 02/12/2026: a caixa já liga e a IA já trabalha dentro dela, mas o vídeo inteiro ainda não sai sozinho. Faltam 3 travas (placa de vídeo, YouTube e o login do avatar) e o seu bot novo no Telegram; mostramos cada um.</p>
+    <p class="lead">Este kit instala o inemaccbot (o bot de pedidos no Telegram) junto com promoavatar, explicavideos, refazvideo, rtex, radar viral e eventos extremos, todos dentro de um Docker numa VPS (um computador alugado num data center, ligado sempre). Tudo pensa pela assinatura do Codex, e continua rodando com o seu computador desligado. Montamos no servidor da INEMA em 02/12/2026: a caixa já liga e a IA já trabalha dentro dela, mas o vídeo inteiro ainda não sai sozinho. Faltam 3 travas (placa de vídeo, YouTube e o login do avatar) e o seu bot novo no Telegram; mostramos cada um.</p>
   </div>
-  <figure class="f2"><img src="assets/banner.jpg" alt="Fábrica numa caixa: robôs de vídeo num servidor, 24 horas, só com o Codex" width="1400" height="788"></figure>
+  <figure class="f2"><img src="assets/banner.jpg" alt="inemaccbot completo num Docker: bot e sistemas de vídeo numa VPS, 24 horas, pelo Codex" width="1400" height="788"></figure>
   <div class="h-bot">
     <div class="cta">
       <a class="btn" href="#comecar">Copiar o pedido e começar
@@ -416,7 +416,10 @@
 
 <section id="resumo"><div class="wrap"><div class="col">
   <p class="kicker">Em uma frase</p>
-  <p class="frase"><strong>Você quer que a produção de vídeo com IA continue de madrugada sem deixar o seu computador ligado.</strong> Este kit gratuito é a caixa que a INEMA montou para isso, com três partes:</p>
+  <p class="frase"><strong>Você cria um Docker numa VPS com o inemaccbot e os 6 sistemas de vídeo já instalados (promoavatar, explicavideos, refazvideo, rtex, radar viral e eventos extremos), e tudo roda pelo Codex da sua assinatura, mesmo com o seu computador desligado.</strong></p>
+  <p class="kicker-s">O que é Docker</p>
+  <p>Docker é uma caixa fechada que leva o programa e tudo de que ele precisa (versões, bibliotecas, ferramentas). A caixa roda igual em qualquer máquina: você não instala peça por peça, liga com um comando e, se der problema, apaga e sobe de novo, sem sujar o servidor. É como um contêiner de navio: o porto não precisa saber o que vai dentro.</p>
+  <p>O kit monta essa caixa em três partes:</p>
   <ul class="tres-j">
     <li><b>a caixa</b>: todos os programas que o bot e os motores precisam, num pacote que liga com um comando;</li>
     <li><b>só o Codex</b>: cada etapa que pensava pelo Claude passa a pensar pelo Codex, sem mexer nos projetos;</li>
@@ -445,10 +448,10 @@
 </div></section>
 
 <section id="passos"><div class="wrap">
-  <figure class="largo topo-sec"><img src="assets/banner-grade.jpg" alt="Fábrica numa caixa: onde roda, o que vai na caixa, só o Codex, o que funciona, o que trava, como começar" loading="lazy" width="1400" height="788"></figure>
+  <figure class="largo topo-sec"><img src="assets/banner-grade.jpg" alt="inemaccbot completo num Docker: onde roda, o que vai na caixa, só o Codex, o que funciona, o que trava, como começar" loading="lazy" width="1400" height="788"></figure>
   <hr class="risco">
   <p class="kicker">Como funciona</p>
-  <h2>Como a fábrica vai para a caixa, em 4 passos</h2>
+  <h2>Como o inemaccbot e os sistemas vão para o Docker, em 4 passos</h2>
   <p class="sub">Você trabalha no passo 1 e no passo 4. Os outros dois o programa faz sozinho, toda vez que a caixa liga.</p>
   <div class="passos">
     <article class="passo">
@@ -712,7 +715,7 @@
 
 <footer><div class="wrap">
   <nav aria-label="Rodapé">
-    <span>Fábrica numa caixa · kit do INEMA</span>
+    <span>inemaccbot completo num Docker · kit do INEMA</span>
     <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
     <a href="https://github.com/inematds/inemaccbot/tree/master/deploy/docker" target="_blank" rel="noopener">GitHub</a>
   </nav>
