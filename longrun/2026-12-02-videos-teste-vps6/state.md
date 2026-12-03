@@ -2,7 +2,7 @@
 
 FEITO
 - Bot @inemaccvps6bot no ar (token no .env da VPS, .bak guardado); sendMessage ao 1º ALLOWED_CHAT_IDS → ok.
-- Guia guia/docker PT/EN/ES: seção "sem-placa" (tabela da transcrição + avatar pela API do HeyGen, estado real), item do login e FAQ atualizados. Revisor independente rodando.
+- Guia guia/docker PT/EN/ES: seção "sem-placa" (tabela da transcrição + avatar pela API do HeyGen, estado real), item do login e FAQ atualizados. Revisor: 7 → 7 → 6,5 → 8 (aprovado na 4ª). Commit 76c6b4e (0.32.12), Pages 200 nas 3 línguas.
 - README do docker: tabela "O que falta para a VPS rodar vídeos".
 
 BLOQUEADO (precisa do Nei)
@@ -13,5 +13,5 @@ BLOQUEADO (precisa do Nei)
 
 PRÓXIMO
 1. Nei escolhe: recarregar carteira (API) ou OAuth da assinatura na VPS.
-2. Interruptor HEYGEN_VIA no deploy/docker (bind-mount sobre engine/heygen-studio.mjs do explicavideos e do rtex; imprimir create-v4/<id32> e RESULT:), sem editar os repos da spark.
+2. FEITO: heygen-api.mjs no container por cima dos 2 estúdios; --seco ok dentro do container nos 2 caminhos; .env do docker na VPS com HEYGEN_VIA=api + ids do promoavatar (CONFERIR o look). Status enviado ao Nei pelo bot da VPS.
 3. Um vídeo por sistema, sem publicar (SEM_YT/SEM_BOT/SEM_GIT ou | portao), entregue no chat do Nei.
