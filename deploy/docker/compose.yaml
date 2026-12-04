@@ -3,8 +3,8 @@
 # Log:     docker compose logs -f
 # Entrar:  docker compose exec motores bash
 #
-# O bot fala com o Telegram por saída (long polling). A única porta é a 8202 (vídeos
-# prontos), só em 127.0.0.1, exposta para a tailnet pelo `tailscale serve` do host.
+# O bot fala com o Telegram por saída (long polling). Portas, só em 127.0.0.1 e expostas para a
+# tailnet pelo `tailscale serve` do host: 8202 (vídeos prontos) e 8090 (painel do yt-pub-x3).
 # Convive com OpenBot, Nod e open-webui: teto de memória e CPU abaixo.
 name: inema-motores
 
@@ -17,6 +17,8 @@ services:
         GID: "1001"
     image: inema-motores:latest
     container_name: inema-motores
+    # O painel do x3 só aceita o Host com o nome da máquina: use o nome curto da tailnet (X3_PAINEL_HOST no .env).
+    hostname: ${X3_PAINEL_HOST:-inema-motores}
     restart: unless-stopped
     init: true
     stop_grace_period: 120s
@@ -28,6 +30,7 @@ services:
     # Só no loopback do host; quem expõe é a Tailscale (tailscale serve --tcp 8202).
     ports:
       - "127.0.0.1:8202:8202"
+      - "127.0.0.1:8090:8090"
     env_file:
       - .env
     environment:
@@ -54,6 +57,12 @@ services:
       AVATAR_IMAGEM: ${AVATAR_IMAGEM:-}
       # Transcrição sem GPU: Groq turbo na porta do Whisper residente (7871) e no explicavideos (transcriber≠whisper-local).
       WHISPER_GROQ: ${WHISPER_GROQ:-1}
+      # yt-pub-x3 (Nei, 04/12/2026: "deveria ter entrado junto com os motores"): hub + painel 8090 no container,
+      # banco próprio. Sem canal em canais/ e sem X3_PUBLICAR=1 tudo é simulação, e o bot segue entregando
+      # como antes (resolverEntradaX3 só usa o x3 quando o canal existe lá). X3=0 não sobe nada.
+      # X3_PAINEL_SENHA (16+ caracteres) e X3_PAINEL_REDES ficam no .env desta pasta, fora do git.
+      X3: ${X3:-1}
+      X3_PUBLICAR: ${X3_PUBLICAR:-0}
     volumes:
       # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
       - /home/nmaldaner/projetos:/home/nmaldaner/projetos
@@ -65,6 +74,8 @@ services:
       # Chaves e modelos (somente leitura). O wifi/.env do host é link para cá.
       - /home/nmaldaner/.config/inema:/home/nmaldaner/.config/inema:ro
       - /home/nmaldaner/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro
+      # Logins do YouTube por canal do x3 (o painel grava ao autenticar): leitura e escrita.
+      - /home/nmaldaner/.config/yt-pub-x3:/home/nmaldaner/.config/yt-pub-x3
       # Motor compartilhado do reel (promoavatar/montar-reel.py usa ~/.claude/skills/reel-edita-inema; cópia da spark).
       - /home/nmaldaner/.claude/skills:/home/nmaldaner/.claude/skills:ro
       # Perfil do Chromium do estúdio HeyGen (login do Nei).

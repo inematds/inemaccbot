@@ -8,6 +8,14 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.34.12 — 04/12/2026
+
+- **yt-pub-x3 no container da VPS6** (Nei: "deveria ter entrado junto com os motores"): o entrypoint sobe o
+  hub e o painel (8090, com senha, exposto pela Tailscale); o compose publica a 8090 em 127.0.0.1, monta
+  `~/.config/yt-pub-x3` e aceita `X3`, `X3_PUBLICAR` (padrão 0 = simulação) e `X3_PAINEL_HOST`.
+- `sincronizar.sh` leva o yt-pub-x3 só como código: banco, entrada, canais, `.env` e logins da spark ficam fora.
+- Banco próprio e vazio, nenhum canal: o bot segue entregando como antes até o Nei escolher os canais da VPS.
+
 ## 0.33.12 — 2026-12-03
 
 - **Voz sem GPU no container** (Nei, 03/12: "já crie estas opções dentro do contêiner"): `inema-voz`

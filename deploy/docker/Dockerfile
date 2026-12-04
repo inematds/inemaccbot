@@ -65,7 +65,7 @@ RUN npx -y playwright@${PLAYWRIGHT_VERSAO} install chromium \
     # ~/.config/yt-pubx, e sem a pasta na imagem o Docker a cria como root. Aí o
     # Chromium com janela (estúdio HeyGen) não grava ~/.config/chromium e morre
     # com SIGTRAP no crashpad (02/12/2026). O headless não sente.
-    && mkdir -p ~/.npm-global/bin ~/.local/bin ~/.local/state ~/.cache ~/.config \
+    && mkdir -p ~/.npm-global/bin ~/.local/bin ~/.local/state ~/.cache ~/.config ~/.config/yt-pub-x3 \
     && ln -s /usr/local/bin/codex ~/.npm-global/bin/codex \
     && ln -s /usr/local/bin/claude ~/.local/bin/claude \
     && ln -s /usr/local/bin/claude ~/.npm-global/bin/claude

@@ -72,6 +72,21 @@ PUB="$(grep -E '^PUBLICO_DIR=' "$BOT/.env" 2>/dev/null | cut -d= -f2- || true)"
 PUB="${PUB:-$BOT/state/publico}"; mkdir -p "$PUB"
 python3 -m http.server 8202 --bind 0.0.0.0 --directory "$PUB" >"$BOT/state/publico-http.log" 2>&1 &
 
+# 5c. yt-pub-x3 (Nei, 04/12/2026): a fila de publicação dos motores, com banco próprio na VPS.
+#     Hub + painel na 8090 (o compose publica só em 127.0.0.1; o host expõe na Tailscale).
+#     Sem canal em canais/ e sem X3_PUBLICAR=1 é simulação; os avisos no Telegram (avisos.py) não sobem.
+X3D="$P/yt-pub-x3"
+if [ "${X3:-1}" = 1 ] && [ -f "$X3D/hub.py" ]; then
+  mkdir -p "$X3D/data" "$X3D/entrada" "$HOME/.config/yt-pub-x3"
+  (cd "$X3D" && exec python3 hub.py) >"$BOT/state/x3-hub.log" 2>&1 &
+  if [ "${#X3_PAINEL_SENHA}" -ge 16 ] && [ -n "${X3_PAINEL_REDES:-}" ]; then
+    (cd "$X3D" && exec python3 dashboard/server.py 8090 --rede) >"$BOT/state/x3-painel.log" 2>&1 &
+    echo "[inema-motores] yt-pub-x3: hub (X3_PUBLICAR=${X3_PUBLICAR:-0}) e painel na 8090"
+  else
+    echo "[inema-motores] yt-pub-x3: hub sobe, painel NÃO (falta X3_PAINEL_SENHA com 16+ caracteres ou X3_PAINEL_REDES no .env)" >&2
+  fi
+fi
+
 # 6. Bot em primeiro plano. SIGTERM do `docker stop` chega direto no node (exec),
 #    que drena a fila em até 110 s (stop_grace_period: 120s no compose).
 #    Sem BOT_TOKEN o container NÃO entra em laço de reinício: fica de pé só com

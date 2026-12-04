@@ -101,7 +101,7 @@ o avatar sai **só pela API do HeyGen, engine `avatar_iii`**, a transcrição va
 | Vídeo **sem** HeyGen (ensaio) | ✅ `HEYGEN_VIA=imagem`: imagem parada + voz do `inema-voz` no lugar do avatar (`AVATAR_IMAGEM_VOZ` escolhe o motor); testado em 03/12 no rtex, explicavideo e promoavatar | o padrão segue `api` |
 | Transcrição sem GPU | ✅ `inema-whisper-groq` na 7871 (Groq turbo) para rtex/r7ex/cardshorts; explicavideos com `transcriber` ≠ `whisper-local` | — |
 | Download do YouTube (refazvideo, boletim do clima) | ❌ "not a bot" em todos os clientes do yt-dlp (default, tv_simply, web_safari, mweb, android_vr — 03/12) | cookies de uma conta logada na VPS |
-| yt-pub-x3 | ❌ não está na VPS | entrar no projeto do container, com banco próprio e vazio; falta decidir os canais (duas filas nos mesmos canais colidem) |
+| yt-pub-x3 | ✅ no container desde 04/12: hub + painel na 8090 (Tailscale, usuário `x3`, senha no `.env`), banco próprio e vazio, **sem canal e em simulação** (`X3_PUBLICAR=0`). O x3 da spark não muda | publicar de verdade: escolher os canais da VPS (saem da fila da spark, senão dois hubs publicam no mesmo canal), pôr `canais/<canal>.yaml` + login pelo painel e `X3_PUBLICAR=1` |
 | Metricool / Blotato | ⏸ depois | — |
 
 ## O que ainda não funciona na VPS (e por quê)
@@ -111,8 +111,13 @@ o avatar sai **só pela API do HeyGen, engine `avatar_iii`**, a transcrição va
   Tailscale, ou Groq com autorização). Imagens: Codex `image_gen`.
 - **YouTube bloqueia a VPS6** ("Sign in to confirm you're not a bot", 429 — LIMITES 04/11): afeta
   o download da referência no refazvideo e a coleta de alguns motores.
-- **radar-viral entrega no yt-pub-x3**, que roda na spark: na VPS não há x3. Antes de virar o
-  grupo `radar`, decidir se o x3 vem junto ou se o depósito vai para a spark.
+- **yt-pub-x3 da VPS (04/12/2026)**: o `sincronizar.sh` leva só o código; `data/`, `entrada/`,
+  `canais/*.yaml`, `.env` e logins ficam fora, para a fila da spark nunca ir para a VPS. Sem
+  `canais/<canal>.yaml` o bot entrega como antes (`resolverEntradaX3` só usa o x3 quando o canal
+  existe). Painel: `tailscale serve --bg --tcp 8090 tcp://localhost:8090` no host, e abrir pelo **nome
+  curto** da máquina na tailnet (`http://<nome>:8090`, o mesmo de `X3_PAINEL_HOST`): o x3 recusa o
+  IP e o nome completo `.ts.net` ("host recusado"). `X3_PAINEL_REDES=172.16.0.0/12` porque a
+  conexão chega pelo gateway do Docker. Os avisos no Telegram (`avisos.py`) não sobem aqui.
 - **Metricool (MCP)**: as etapas `metricool_*` do eventos precisam do conector no `~/.codex/config.toml`
   (login do Nei).
 - **HeyGen estúdio:** o perfil copiado da spark em 04/11 derruba o Chromium (SIGTRAP), dentro e fora
