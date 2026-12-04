@@ -163,7 +163,15 @@ Tudo dentro do container: `docker compose exec motores bash`, depois `cd ~/proje
 7. **Publicar de verdade**: `X3_PUBLICAR=1` no `deploy/docker/.env` e `docker compose up -d`. Vale para
    todos os canais ativos do x3 da VPS.
 
-A partir do passo 1 o bot já entrega os vídeos desse canal em `entrada/<canal>/`, e quem publica é o x3.
+**Atenção:** a partir do passo 1 o bot entrega os vídeos desse canal em `entrada/<canal>/`, e quem publica
+passa a ser o x3. Com `ativo: false` ou em simulação eles **ficam esperando** (não se perdem: na simulação a
+entrega fica "aguardando" e sai quando `X3_PUBLICAR=1` ligar). Por isso crie o YAML só quando for fazer os
+passos 2 a 7 em seguida.
+
+Ensaio feito em 04/12/2026 na VPS6 com um canal falso (`lives99`, apagado depois): `login testar` →
+"faltam arquivos do login"; pela tailnet, o painel listou o canal, **Autenticar** devolveu a URL do Google com
+o retorno `localhost:8090/api/auth/callback`, e um endereço colado inválido deu "pedido de login vencido ou
+desconhecido" (não 403). O login real com uma conta do Google ainda não foi feito.
 
 ### 5. Autenticar o YouTube sem ambiente gráfico na VPS
 
