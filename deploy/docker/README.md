@@ -45,6 +45,146 @@ não mudam e a spark segue com a configuração dela.
 6. ⚙️ **Rodar**: o bot atende os pedidos; o supercronic dispara os timers nos horários da spark
    (crontab no fuso America/Sao_Paulo); `inema-timer` registra em `inemaccbot/state/timers/<nome>.log`.
 7. 🧠 **Acompanhar**: `docker compose logs -f`, `state/timers/*.log`, `docker stats inema-motores`.
+8. 🧠 **Liberar o painel do yt-pub-x3** (uma vez): senha, redes e nome da máquina no `deploy/docker/.env`,
+   pasta de logins no host, `docker compose up -d --build` e `tailscale serve --bg --tcp 8090 tcp://localhost:8090`.
+   Passo a passo em [yt-pub-x3 no container](#yt-pub-x3-no-container-painel-canais-e-login).
+9. 🧠 **Abrir o painel de fora**: `http://<nome-curto-da-vps>:8090` num aparelho da mesma tailnet, usuário `x3`.
+10. 🧠 **Configurar um canal**: `canais/<canal>.yaml` + `.env` do cliente OAuth + autenticar pelo painel
+    (o navegador é o seu; a VPS não precisa de tela) + `login testar` + `ativo: true`.
+11. 🧠 **Publicar de verdade**: `X3_PUBLICAR=1` no `deploy/docker/.env` e `docker compose up -d`. Antes disso
+    tudo é simulação.
+12. ⚙️ **Atualizar o código do x3**: `sincronizar.sh --aplicar` na máquina de origem + `docker compose restart`
+    na VPS. Leva só código; canais, fila e logins da VPS ficam como estão.
+
+## yt-pub-x3 no container: painel, canais e login
+
+O yt-pub-x3 é a fila de publicação dos motores. Aqui ele roda dentro do `inema-motores`, com banco
+próprio (`yt-pub-x3/data/x3.db` no host): hub (`hub.py`) e painel (`dashboard/server.py 8090 --rede`)
+sobem pelo entrypoint. Ele nasce **vazio** (nenhum canal) e em **simulação** (`X3_PUBLICAR=0`): nada sai
+para o YouTube e o bot entrega como antes, porque `resolverEntradaX3` só usa o x3 quando
+`canais/<canal>.yaml` existe.
+
+> **Um canal, um x3.** Se você já tem outro yt-pub-x3 (em casa, em outra máquina) publicando num canal,
+> desligue o canal lá (`ativo: false`) **antes** de ligar aqui. Dois hubs no mesmo canal publicam em dobro.
+> O `sincronizar.sh` nunca leva `data/`, `entrada/`, `canais/*.yaml`, `.env` nem logins: a fila da
+> máquina de origem não vem para a VPS.
+
+### 1. Liberar o painel na sua VPS (uma vez)
+
+No host da VPS, pasta `deploy/docker`:
+
+```bash
+# pasta dos logins do YouTube por canal (do usuário do container, senão o Docker cria como root)
+install -d -o nmaldaner -g nmaldaner -m 700 /home/nmaldaner/.config/yt-pub-x3
+
+# nome curto da VPS na tailnet (primeira coluna da linha, ex.: minha-vps)
+tailscale status --self --peers=false
+
+# acrescente ao .env do compose (este arquivo nunca vai para o git)
+cat >> .env <<EOF
+X3=1
+X3_PUBLICAR=0
+X3_PAINEL_SENHA=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+X3_PAINEL_REDES=172.16.0.0/12
+X3_PAINEL_HOST=<nome-curto-da-vps>
+EOF
+
+docker compose up -d --build
+docker compose logs | grep yt-pub-x3      # "yt-pub-x3: hub (X3_PUBLICAR=0) e painel na 8090"
+
+# expõe a 8090 só para a sua tailnet (o compose publica a porta só em 127.0.0.1)
+tailscale serve --bg --tcp 8090 tcp://localhost:8090
+tailscale serve status                    # deve listar ":8090 (tailnet only)"
+```
+
+Por que cada valor:
+- `X3_PAINEL_SENHA`: 16 caracteres ou mais, senão o painel não sobe (o log avisa). O usuário é sempre `x3`.
+- `X3_PAINEL_REDES=172.16.0.0/12`: a conexão chega ao container pelo gateway do Docker, não pelo IP da tailnet.
+- `X3_PAINEL_HOST`: vira o nome da máquina do container. O x3 só aceita o painel aberto por esse nome.
+- Nunca abra a 8090 no IP público nem no firewall: o painel é HTTP, sem criptografia. A Tailscale é quem cifra.
+
+### 2. Acessar de fora
+
+1. Instale a Tailscale no computador ou no celular e entre na **mesma** conta (tailnet) da VPS.
+2. Abra `http://<nome-curto-da-vps>:8090`. Usuário `x3`, senha a do `.env`.
+3. Use o **nome curto**. Pelo IP da tailnet ou pelo nome completo `….ts.net` o x3 responde
+   `{"erro": "host recusado"}`. Se o nome curto não abrir, ligue o MagicDNS no painel da Tailscale.
+
+Ver a senha (da sua máquina, com a chave que entra na VPS):
+
+```bash
+ssh -i ~/.ssh/<chave> root@<ip-da-vps> \
+  grep X3_PAINEL_SENHA /home/nmaldaner/projetos/inemaccbot/deploy/docker/.env
+```
+
+Trocar a senha: edite a linha no `.env` e rode `docker compose up -d`.
+
+Conferir sem navegador: `curl -u x3:<senha> http://<nome-curto-da-vps>:8090/api/estado` → JSON com
+`"publicando": false` (simulação). Sem senha: 401.
+
+### 3. Atualizar o código do x3
+
+Na máquina de origem: `deploy/docker/sincronizar.sh` (prévia) e `--aplicar`. Na VPS:
+`docker compose restart`. O restart também reinicia o bot, que termina o que está rodando antes de sair
+(até 110 s). Canais, fila e logins da VPS não mudam. Testes do x3: `docker compose exec motores
+bash -c 'cd ~/projetos/yt-pub-x3 && python3 -m unittest tests/test_x3.py'`.
+
+### 4. Configurar um canal
+
+Tudo dentro do container: `docker compose exec motores bash`, depois `cd ~/projetos/yt-pub-x3`.
+
+1. **Ficha do canal**: `cp canais/_exemplo.yaml canais/<canal>.yaml` (nome no padrão `livesN`, o mesmo
+   que o bot usa como destino) e ajuste:
+   - `destino_id`: o id do canal no YouTube (`UC…`, em youtube.com/account_advanced). Sem ele o login
+     não é aceito: é por ele que o x3 confere se você entrou na conta certa.
+   - `destino_nome`, `url`, `youtube.horarios` (um vídeo por horário), `youtube.privacy`.
+   - `config_dir: /home/nmaldaner/.config/yt-pub-x3/youtube/<canal>`. Tem de ser exatamente essa pasta,
+     senão o painel recusa o Autenticar ("ainda lê o login da pasta antiga").
+   - `rs.provedor: ''` se o canal não agenda nas redes (Metricool fica para depois).
+   - `ativo: false` por enquanto.
+2. **Cliente OAuth do Google** (uma vez por projeto do Google Cloud): ative a YouTube Data API v3 e crie
+   uma credencial OAuth do tipo "Aplicativo da Web" com o URI de redirecionamento
+   `http://localhost:8090/api/auth/callback`. Se o app OAuth estiver "em teste", ponha a conta do canal
+   como usuária de teste.
+3. **Pasta do login**:
+   ```bash
+   install -d -m 700 ~/.config/yt-pub-x3/youtube/<canal>
+   cat > ~/.config/yt-pub-x3/youtube/<canal>/.env <<EOF
+   CLIENT_ID=<client id>
+   CLIENT_SECRET=<client secret>
+   GOOGLE_EMAIL=<conta do canal, opcional: o Google já abre nela>
+   EOF
+   chmod 600 ~/.config/yt-pub-x3/youtube/<canal>/.env
+   ```
+4. **Autenticar** (seção 5).
+5. **Testar**: `./yt-pub-x3 login testar <canal>` → `<canal> próprio ok: …`.
+6. **Ligar**: `ativo: true` no YAML. O hub relê os canais sozinho. Em simulação o painel mostra o que
+   sairia e em que horário, sem publicar.
+7. **Publicar de verdade**: `X3_PUBLICAR=1` no `deploy/docker/.env` e `docker compose up -d`. Vale para
+   todos os canais ativos do x3 da VPS.
+
+A partir do passo 1 o bot já entrega os vídeos desse canal em `entrada/<canal>/`, e quem publica é o x3.
+
+### 5. Autenticar o YouTube sem ambiente gráfico na VPS
+
+A VPS não abre navegador nenhum: o navegador é o **seu**. O Google só volta para
+`http://localhost:8090/…`, que no seu aparelho não é a VPS, então o último passo é copiar e colar:
+
+1. No painel (`http://<nome-curto-da-vps>:8090`), abra o canal → linha **Login do YouTube** → **Autenticar**.
+2. Uma aba nova abre o Google. Entre com a conta **dona do canal** e permita o acesso.
+3. O Google redireciona para `http://localhost:8090/api/auth/callback?state=…&code=…` e a página dá erro
+   ("não foi possível conectar"). É o esperado.
+4. Copie o **endereço inteiro** da barra do navegador, volte à aba do painel, cole na caixa que apareceu
+   e clique em **Enviar**.
+5. O x3 troca o código, confere se a conta é a do `destino_id` e grava `credentials.enc` na pasta do canal.
+   Resposta: "Login renovado". Conta errada não grava nada.
+
+Detalhes:
+- O pedido vale **15 minutos e uma vez**. Venceu: clique em Autenticar de novo.
+- Se o aparelho onde você abriu o Google tem outro x3 na porta 8090 (a sua máquina de casa, por
+  exemplo), a página de retorno abre o painel de lá e diz "pedido desconhecido". Não faz mal: o código não
+  foi usado. Copie o endereço da barra e cole no painel da VPS do mesmo jeito.
+- Depois disso o hub testa o login de 6 em 6 h. Se vencer, o painel marca **Vencido** e é só repetir esta seção.
 
 ## Comandos
 

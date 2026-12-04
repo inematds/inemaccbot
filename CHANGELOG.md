@@ -8,6 +8,14 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.34.13 — 04/12/2026
+
+- README do Docker: seção "yt-pub-x3 no container" com o passo a passo para quem baixar o repo:
+  liberar o painel na própria VPS (senha, redes, nome, `tailscale serve`), acessar de fora, ver e trocar
+  a senha, atualizar o código, configurar um canal (YAML, cliente OAuth, pasta do login, testar, ligar,
+  publicar) e autenticar o YouTube sem ambiente gráfico (copiar o endereço de retorno e colar no painel).
+  Passos 8 a 12 no "O processo, do início ao fim"; `env.exemplo` com as variáveis do x3.
+
 ## 0.34.12 — 04/12/2026
 
 - **yt-pub-x3 no container da VPS6** (Nei: "deveria ter entrado junto com os motores"): o entrypoint sobe o
