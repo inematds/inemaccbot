@@ -8,6 +8,13 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.35.13 — 06/12/2026
+
+- Docker único com ativação por recurso: configuração inicial com voz, HeyGen, Groq,
+  x3, horários e publicação desligados. Limites de CPU e memória definidos no `.env`.
+- Modelo de voz do Kokoro opcional no build ou sob demanda com `inema-kokoro`, no volume de estado.
+- Diagnóstico somente leitura, geração dos catálogos na VPS e prompt de instalação atualizado no guia PT/EN/ES.
+
 ## 0.34.13 — 04/12/2026
 
 - README do Docker: seção "yt-pub-x3 no container" com o passo a passo para quem baixar o repo:

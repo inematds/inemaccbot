@@ -13,6 +13,16 @@ import { criarCliRodar } from './cli.js';
 import { criarSkillCli } from './skill-cli.js';
 import type { SkillDef } from '../../dominio/registry.js';
 
+function comHeygenAtivo(tarefa: Tarefa): Tarefa {
+  return async (ctx) => {
+    const modo = process.env.HEYGEN_VIA;
+    if (modo === 'desativado' || modo === 'imagem') {
+      throw new Error('A tarefa usa HeyGen. Ative uma rota de avatar no .env do Docker para executá-la.');
+    }
+    return tarefa(ctx);
+  };
+}
+
 export function criarTarefas(opts: {
   raizMidia: string;
   /** Arquivo de onde a HEYGEN_API_KEY é lida EM RUNTIME (nunca no repo, §9). */
@@ -38,15 +48,15 @@ export function criarTarefas(opts: {
     'ffmpeg.thumb': criarFfmpegThumb('ffmpeg', opts.raizMidia),
     // A chave é lida a cada chamada, não no boot: trocar o `.env` passa a valer
     // sem reiniciar, e a chave nunca fica pendurada em memória de propósito.
-    'heygen.baixar': criarHeygenBaixar(cliente),
+    'heygen.baixar': comHeygenAtivo(criarHeygenBaixar(cliente)),
     // Só é alcançada por um fluxo criado com `| api` — a fase `gerar` não
     // existe na definição congelada de um fluxo normal.
-    'heygen.gerar': criarHeygenGerar(cliente),
+    'heygen.gerar': comHeygenAtivo(criarHeygenGerar(cliente)),
     // Mesma tarefa, outra AUTENTICAÇÃO: a CLI autentica como a conta web e
     // debita da assinatura em vez da carteira em dólar.
-    'heygen.gerar-creditos': criarHeygenGerar(
+    'heygen.gerar-creditos': comHeygenAtivo(criarHeygenGerar(
       clienteViaCli(cliente, rodarCliReal(opts.heygenCli ?? 'heygen')),
-    ),
+    )),
     // A fase de reel SEM agente. O contrato com `render.ts` é o mesmo do
     // caminho de agente (`.pid`/`.log`/`.err`); o que sai é o modelo.
     'reel.montar': criarReelMontar({ disparar: disparoReal() }),
@@ -57,10 +67,10 @@ export function criarTarefas(opts: {
     // com linha de comando, e é o que impede o próximo de nascer com um prompt
     // explicando a um modelo como rodar o próprio script.
     'cli.rodar': criarCliRodar(),
-    'heygen.estudio': criarHeygenEstudio(cliente, {
+    'heygen.estudio': comHeygenAtivo(criarHeygenEstudio(cliente, {
       perfil: opts.heygenPerfilChrome ?? '',
       script: opts.heygenEstudioScript ?? 'scripts/heygen-estudio.mjs',
-    }),
+    })),
     // Uma tarefa por SKILL que declara `comando`. O nome é o do próprio
     // comando porque é isso que o job carrega em `tarefa` — o worker procura
     // aqui quando `kind: function`. Skill sem `comando` continua sendo agente e

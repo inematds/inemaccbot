@@ -5,7 +5,7 @@ Motores:
   elevenlabs  API, clone da voz do Nei (ELEVENLABS_VOICE_ID = "NM2 Eventos Extremos"), eleven_multilingual_v2.
   fish        API do Fish Audio (FISH_AUDIO_API_KEY + FISH_VOICE_ID = reference_id de um clone).
   edge        Edge TTS (serviço da Microsoft, grátis), vozes fixas: pt-BR-AntonioNeural por padrão.
-  kokoro      local em CPU (kokoro-onnx, modelo em /opt/kokoro), vozes fixas: pm_alex por padrão.
+  kokoro      local em CPU (modelo instalado com inema-kokoro), voz pm_alex por padrão.
 
   inema-voz --texto-arquivo fala.txt --saida voz.mp3 [--motor auto|elevenlabs|fish|edge|kokoro] [--voz ID]
   --motor auto (padrão) tenta VOZ_MOTORES em ordem (padrão "elevenlabs,edge") e usa o primeiro que funcionar.
@@ -78,9 +78,16 @@ def edge(texto, voz, bruto):
 
 
 def kokoro(texto, voz, bruto):
+    legado = Path('/opt/kokoro')
+    padrao = legado if (legado / 'kokoro-v1.0.onnx').is_file() else (
+        Path.home() / '.local/state/inema-motores/kokoro'
+    )
+    pasta = Path(os.environ.get('KOKORO_DIR') or padrao)
+    arquivos = ('kokoro-v1.0.onnx', 'voices-v1.0.bin')
+    if not all((pasta / nome).is_file() for nome in arquivos):
+        raise RuntimeError('modelo Kokoro ausente: execute inema-kokoro depois de autorizar o download')
     from kokoro_onnx import Kokoro
     import soundfile as sf
-    pasta = Path(os.environ.get('KOKORO_DIR', '/opt/kokoro'))
     k = Kokoro(str(pasta / 'kokoro-v1.0.onnx'), str(pasta / 'voices-v1.0.bin'))
     amostras, taxa = k.create(texto, voice=voz or os.environ.get('KOKORO_VOZ', 'pm_alex'),
                               speed=float(os.environ.get('KOKORO_VELOCIDADE', '1.0')), lang='pt-br')
@@ -107,6 +114,9 @@ def main():
     p.add_argument('--motor', default='auto', choices=['auto', *MOTORES])
     p.add_argument('--voz', default='')
     a = p.parse_args()
+    if os.environ.get('VOZ_ATIVA') == '0':
+        print('ERRO: narração desativada no Docker. Confira VOZ_ATIVA no .env', file=sys.stderr)
+        sys.exit(3)
     texto = re.sub(r'\s+', ' ', Path(a.texto_arquivo).read_text()).strip()
     if not texto:
         print('ERRO: texto vazio', file=sys.stderr); sys.exit(3)

@@ -722,7 +722,15 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar o pedido</span></button>
     </div>
-<pre id="pedidoTxt">Leia a pasta deploy/docker do repositório https://github.com/inematds/inemaccbot (o README dela). Depois olhe os meus robôs e automações que rodam neste computador e me diga, em linguagem simples: quais dá para levar para um servidor alugado dentro de uma caixa Docker, pensando só pela assinatura do Codex; quais etapas ainda usam outra IA e como trocar por configuração, sem mexer nos projetos; o que trava (placa de vídeo, download do YouTube, logins de navegador) e qual caminho você recomenda para cada trava. Não instale nem mude nada antes do meu sim. Com o meu sim: monte a caixa para os meus robôs, suba no servidor com todos os horários desligados, teste uma etapa de IA de cada robô dentro da caixa e me mostre o resultado de cada teste. Se eu ainda não tiver robôs rodando, me diga por onde começar com o inemaccbot antes de pensar no servidor. Se eu ainda não tiver servidor alugado, me explique como alugar um e como te dar acesso a ele. Troque os caminhos e a lista de chats autorizados do bot pelos meus.</pre>
+<pre id="pedidoTxt">Leia o README e os arquivos da pasta deploy/docker do repositório https://github.com/inematds/inemaccbot. Antes de alterar qualquer coisa, confira o que existe no GitHub, o que já está na VPS e quais robôs e automações eu uso. Se eu ainda não tiver uma VPS, explique como escolher uma e como dar acesso por SSH.
+
+Para cada recurso, mostre em linguagem simples se está no projeto, se está instalado na VPS, se está ligado e o que falta para funcionar. Confira Codex pela assinatura, bot do Telegram, voz (Edge, Kokoro, ElevenLabs e Fish), avatar HeyGen, transcrição Groq, fila e painel do yt-pub-x3, horários, publicação e acesso privado. Faça o diagnóstico sem imprimir credenciais. Diga também quais etapas ainda dependem de GPU, download do YouTube, navegador ou outros serviços.
+
+Use uma única instalação Docker com os recursos disponíveis para ativar um por vez. Sugira os limites de CPU e RAM conforme a VPS. Comece com horários e publicação automática desligados. Deixe os serviços opcionais desligados até eu escolher quais ativar. Ofereça baixar o modelo local do Kokoro na instalação ou depois, com a minha autorização e sem ativar a voz automaticamente.
+
+Mostre o que você pretende instalar ou atualizar e aguarde meu OK. Em uma VPS que já tem a caixa, preserve os dados, as filas, os logins e as configurações que já funcionam. Use os meus caminhos e a minha lista de chats autorizados. O bot da VPS precisa de um token próprio.
+
+Depois do meu OK, instale ou atualize a caixa, teste uma etapa de IA de cada robô pelo Codex dentro do Docker e me mostre o resultado de cada teste. Informe separadamente o que ficou instalado, o que foi ativado e o que ficou pendente.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">

@@ -15,6 +15,7 @@ services:
       args:
         UID: "1001"
         GID: "1001"
+        KOKORO_PREINSTALADO: "${KOKORO_PREINSTALADO:-0}"
     image: inema-motores:latest
     container_name: inema-motores
     # O painel do x3 só aceita o Host com o nome da máquina: use o nome curto da tailnet (X3_PAINEL_HOST no .env).
@@ -22,9 +23,9 @@ services:
     restart: unless-stopped
     init: true
     stop_grace_period: 120s
-    mem_limit: 8g
-    cpus: 3.0
-    shm_size: 1g
+    mem_limit: ${MOTORES_MEMORIA:-8g}
+    cpus: ${MOTORES_CPUS:-3.0}
+    shm_size: ${MOTORES_SHM:-1g}
     security_opt:
       - no-new-privileges:true
     # Só no loopback do host; quem expõe é a Tailscale (tailscale serve --tcp 8202).
@@ -49,6 +50,7 @@ services:
       HEYGEN_AVATAR_ID: ${HEYGEN_AVATAR_ID:-}
       HEYGEN_VOICE_ID: ${HEYGEN_VOICE_ID:-}
       # Voz sem GPU (inema-voz): ordem de tentativa e vozes fixas das reservas.
+      VOZ_ATIVA: ${VOZ_ATIVA:-1}
       VOZ_MOTORES: ${VOZ_MOTORES:-elevenlabs,edge}
       EDGE_VOZ: ${EDGE_VOZ:-pt-BR-AntonioNeural}
       KOKORO_VOZ: ${KOKORO_VOZ:-pm_alex}
@@ -67,8 +69,18 @@ services:
       # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
       - /home/nmaldaner/projetos:/home/nmaldaner/projetos
       # Catálogo do bot só com os repos que existem aqui (gerado pelo sincronizar.sh).
-      - ./fluxos.vps.json:/home/nmaldaner/projetos/inemaccbot/config/fluxos.json:ro
-      - ./skills.vps.json:/home/nmaldaner/projetos/inemaccbot/config/skills.json:ro
+      - type: bind
+        source: ./fluxos.vps.json
+        target: /home/nmaldaner/projetos/inemaccbot/config/fluxos.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./skills.vps.json
+        target: /home/nmaldaner/projetos/inemaccbot/config/skills.json
+        read_only: true
+        bind:
+          create_host_path: false
       # Login do Codex (conta inematds). Leitura e escrita: o token se renova sozinho.
       - /home/nmaldaner/.codex:/home/nmaldaner/.codex
       # Chaves e modelos (somente leitura). O wifi/.env do host é link para cá.

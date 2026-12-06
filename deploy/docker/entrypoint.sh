@@ -79,7 +79,8 @@ X3D="$P/yt-pub-x3"
 if [ "${X3:-1}" = 1 ] && [ -f "$X3D/hub.py" ]; then
   mkdir -p "$X3D/data" "$X3D/entrada" "$HOME/.config/yt-pub-x3"
   (cd "$X3D" && exec python3 hub.py) >"$BOT/state/x3-hub.log" 2>&1 &
-  if [ "${#X3_PAINEL_SENHA}" -ge 16 ] && [ -n "${X3_PAINEL_REDES:-}" ]; then
+  senha_painel="${X3_PAINEL_SENHA:-}"
+  if [ "${#senha_painel}" -ge 16 ] && [ -n "${X3_PAINEL_REDES:-}" ]; then
     (cd "$X3D" && exec python3 dashboard/server.py 8090 --rede) >"$BOT/state/x3-painel.log" 2>&1 &
     echo "[inema-motores] yt-pub-x3: hub (X3_PUBLICAR=${X3_PUBLICAR:-0}) e painel na 8090"
   else

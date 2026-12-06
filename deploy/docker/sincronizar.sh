@@ -25,25 +25,13 @@ REPOS=(inemaccbot promoavatar explicavideos refazvideo rtex radar-viral eventose
 
 COMUM=(--exclude=node_modules/ --exclude=.git/config --exclude=__pycache__/ --exclude='*.pyc'
        --exclude=edicoes/ --exclude=output/ --exclude=longrun/ --exclude='*.log'
-       --exclude='*.bak*' --exclude='*.lock' --max-size=40M)
+       --exclude='*.bak*' --exclude='*.lock' --exclude=.env
+       --exclude='/deploy/docker/vps.local' --max-size=40M)
 
-# Catálogo do bot na VPS: só os fluxos/skills cujos repos vão para lá. O boot
-# recusa entrada de repo ausente, e o compose monta estes dois por cima dos
-# config/*.json do clone (a spark continua lendo os originais).
-python3 - "$SRC/inemaccbot" "${REPOS[@]}" <<'PY'
-import json, sys
-raiz, repos = sys.argv[1], set(sys.argv[2:])
-for nome in ('fluxos', 'skills'):
-    itens = json.load(open(f'{raiz}/config/{nome}.json'))
-    # fluxos: os dos repos que estão lá; skills: só as pedidas para a VPS (as outras
-    # dependem de ~/.claude/skills, GPU ou APIs que a VPS não tem).
-    if nome == 'fluxos':
-        fica = [i for i in itens if i.get('repo') in repos]
-    else:
-        fica = [i for i in itens if i['command'] in {'refazvideo'}]
-    open(f'{raiz}/deploy/docker/{nome}.vps.json', 'w').write(json.dumps(fica, ensure_ascii=False, indent=2) + '\n')
-    print(f'{nome}.vps.json:', ', '.join(i['command'] for i in fica))
-PY
+# Gera os catálogos apenas ao aplicar. O ensaio do rsync continua só leitura.
+if [ -z "$SECO" ]; then
+  python3 "$(dirname "$0")/catalogos-vps.py" "${REPOS[@]}"
+fi
 
 for r in "${REPOS[@]}"; do
   extra=()

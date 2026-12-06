@@ -6,6 +6,8 @@ Codex para tudo**.
 
 📖 Guia para leigos ("Fábrica numa caixa", PT/EN/ES): https://inematds.github.io/inemaccbot/guia/docker/
 
+[Prompt de instalação para copiar](PROMPT-INSTALACAO.md)
+
 - **Onde:** VPS6 (4 vCPU, 15 GB, sem GPU; IP e chave em `~/projetos/wifi/VPS.md`, fora deste repo público), container `inema-motores`.
 - **IA:** só Codex (assinatura ChatGPT, conta inematds, `~/.codex` do nmaldaner montado).
   Não há Claude no container: `claude` é um aviso que sai com 127 e diz qual passo trocar.
@@ -27,15 +29,53 @@ A conversão dos `ia.yaml` é feita no boot por `inema-codex-ia` (cópia em
 `~/.local/state/inema-motores/ia/`, apontada por `INEMA_IA_CONFIG_<REPO>_<PASTA>`): os repos
 não mudam e a spark segue com a configuração dela.
 
+## Uma caixa, ativação por recurso
+
+Na VPS, em `deploy/docker`, rode `./diagnostico.sh` antes de instalar ou atualizar. Ele
+mostra o que existe no disco, a presença das configurações privadas e os serviços em execução.
+O diagnóstico não mostra valores de credenciais, testa cotas ou chama provedores de IA.
+
+Em uma instalação nova, crie o `.env` do Docker a partir de `env.exemplo` e o `.env` do
+bot a partir de `env.bot.exemplo`. Ajuste os caminhos e a lista de chats. Preserve os arquivos
+existentes em atualizações. Para uma VPS de 2 GB e 1 CPU, use, por exemplo, `MOTORES_MEMORIA=1400m`,
+`MOTORES_CPUS=1.0` e `MOTORES_SHM=256m`.
+
+O Dockerfile é o mesmo em todas as VPS. O exemplo começa com voz, avatar, Groq,
+x3, horários e publicação desligados. Depois de editar o `.env` do Docker,
+aplique com `docker compose up -d`.
+
+| Recurso | Como ativar |
+|---|---|
+| Bot Telegram | Ponha um token próprio da VPS e os chats permitidos no `.env` do bot. Se só esse arquivo mudou, use `docker compose restart`. |
+| Narração | `VOZ_ATIVA=1` e `VOZ_MOTORES=edge` (ou o motor escolhido). ElevenLabs e Fish precisam da chave correspondente. |
+| Kokoro | Se quiser o modelo local pré-baixado (~340 MB), use `KOKORO_PREINSTALADO=1` antes de `docker compose up -d --build`. Se preferir baixar depois, execute `docker compose exec -T motores inema-kokoro` e os arquivos ficam no volume de estado. Para usar a voz, ligue `VOZ_ATIVA` e selecione `kokoro`. |
+| Imagem e voz | `HEYGEN_VIA=imagem`, `VOZ_ATIVA=1`, `AVATAR_IMAGEM_VOZ=edge` (ou `kokoro`) e `AVATAR_IMAGEM` apontando para uma imagem acessível dentro da caixa. |
+| Avatar HeyGen | `HEYGEN_VIA=api`, chave autorizada e IDs do avatar e da voz. O modo `creditos` usa a CLI com login OAuth. |
+| Transcrição Groq | `WHISPER_GROQ=1` e chave Groq autorizada na configuração privada. |
+| x3 em simulação e painel | `X3=1`, `X3_PUBLICAR=0`, senha e rede do painel. O acesso remoto pela Tailscale é configurado no host. |
+| Horários e publicação real | Deixe vazios/desligados até identificar o destino, autenticar os canais e decidir quais rotinas devem rodar. |
+
+Antes de reconstruir uma caixa antiga que já usa Kokoro, você pode aproveitar o modelo da
+imagem atual. Rode, ainda com o container antigo ligado:
+
+```bash
+docker compose exec -T motores sh -c '
+  destino="$HOME/.local/state/inema-motores/kokoro"
+  mkdir -p "$destino"
+  cp -n /opt/kokoro/kokoro-v1.0.onnx /opt/kokoro/voices-v1.0.bin "$destino/"'
+```
+
 ## O processo, do início ao fim
 
-1. 🧠 **Sincronizar** (na spark): `deploy/docker/sincronizar.sh` mostra; `--aplicar` copia o
-   código dos 14 repos + `wifi/scripts` + `modelos.env` e gera `fluxos.vps.json`/`skills.vps.json`
-   (só os itens cujos repos estão na VPS).
+1. 🧠 **Diagnosticar e sincronizar**: na VPS, rode `deploy/docker/diagnostico.sh` se o código já está
+   lá. Na máquina de origem, `deploy/docker/sincronizar.sh` mostra; `--aplicar` copia o código e
+   gera `fluxos.vps.json`/`skills.vps.json`. Se você preparou os repos diretamente na VPS, rode
+   `python3 deploy/docker/catalogos-vps.py` a partir do repo do bot antes de subir o Compose.
 2. 🧠 **Token** (uma vez): bot novo no @BotFather → `BOT_TOKEN=` em
    `/home/nmaldaner/projetos/inemaccbot/.env` na VPS (modelo: `env.bot.exemplo`). Nunca o token
    do bot da spark.
-3. ⚙️ **Subir** (na VPS, pasta `deploy/docker`): `docker compose up -d --build`. O entrypoint
+3. ⚙️ **Subir** (na VPS, pasta `deploy/docker`): crie os `.env` a partir dos exemplos nas
+   instalações novas e rode `docker compose up -d --build`. O entrypoint
    sobe o Xvfb `:99`, confere o login do Codex, converte os `ia.yaml`, faz `npm ci`/build x86 quando
    o código mudou, liga o supercronic e roda o bot. Sem token, fica de pé só com os timers.
 4. 🧠 **Parear**: `/ping` no bot novo. `ALLOWED_CHAT_IDS` já vem com os chats do bot da spark.

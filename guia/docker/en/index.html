@@ -722,7 +722,15 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the request</span></button>
     </div>
-<pre id="pedidoTxt">Read the deploy/docker folder of the repository https://github.com/inematds/inemaccbot (its README). Then look at my robots and automations that run on this computer and tell me, in simple language: which ones can be moved to a rented server inside a Docker box, thinking only through the Codex subscription; which steps still use another AI and how to swap it through configuration, without touching the projects; what gets stuck (graphics card, YouTube download, browser logins) and which path you recommend for each blocker. Don't install or change anything before my yes. With my yes: build the box for my robots, bring it up on the server with all schedules off, test one AI step of each robot inside the box and show me the result of each test. If I don't have robots running yet, tell me where to start with inemaccbot before thinking about the server. If I don't have a rented server yet, explain how to rent one and how to give you access to it. Replace the bot's paths and list of authorized chats with mine.</pre>
+<pre id="pedidoTxt">Read the README and the files in the deploy/docker folder of the repository https://github.com/inematds/inemaccbot. Before changing anything, check what exists on GitHub, what is already on the VPS, and which robots and automations I use. If I don't have a VPS yet, explain how to choose one and how to give SSH access.
+
+For each feature, show in plain language whether it is in the project, whether it is installed on the VPS, whether it is turned on, and what is still missing for it to work. Check Codex through the subscription, the Telegram bot, voice (Edge, Kokoro, ElevenLabs and Fish), the HeyGen avatar, Groq transcription, the yt-pub-x3 queue and panel, schedules, publishing and private access. Run the diagnosis without printing credentials. Also say which steps still depend on a GPU, YouTube download, a browser or other services.
+
+Use a single Docker installation with the available features, to activate one at a time. Suggest CPU and RAM limits according to the VPS. Start with schedules and automatic publishing turned off. Leave the optional services turned off until I choose which ones to activate. Offer to download the local Kokoro model during installation or later, with my authorization and without activating the voice automatically.
+
+Show what you plan to install or update and wait for my OK. On a VPS that already has the box, preserve the data, queues, logins and settings that already work. Use my paths and my list of authorized chats. The VPS bot needs its own token.
+
+After my OK, install or update the box, test one AI step of each robot through Codex inside Docker, and show me the result of each test. Report separately what was installed, what was activated, and what is still pending.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">

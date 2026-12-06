@@ -32,12 +32,15 @@ if (!FALA) sair(`${TITULO} sem texto para falar`);
 if (FALA.length > 4500) sair('bloco excede o teto local de 4500 caracteres');
 
 const VIA = (process.env.HEYGEN_VIA || 'api').trim();
+if (VIA === 'desativado') sair('avatar e imagem com voz desativados no Docker. Confira HEYGEN_VIA no .env');
+if (!['api', 'creditos', 'imagem'].includes(VIA)) sair('HEYGEN_VIA inválido. Use desativado, api, creditos ou imagem');
 
 // HEYGEN_VIA=imagem (Nei, 03/12/2026: "em vez do heygen coloca uma imagem"): NADA vai ao HeyGen. A fala vira voz pelo
 // inema-voz (motor em AVATAR_IMAGEM_VOZ, sem cair em outro), por cima de uma imagem parada (AVATAR_IMAGEM, padrão o
 // emblema INEMA.club) com zoom lento. O mp4 fica em ~/.local/state/inema-motores/avatar-imagem/<id>.mp4 e o
 // heygen-baixar-vps.mjs entrega dali quando o chamador pede o download desse id.
 if (VIA === 'imagem') {
+  if (process.env.VOZ_ATIVA === '0') sair('narração desativada no Docker. Confira VOZ_ATIVA no .env');
   const { mkdirSync, writeFileSync, existsSync } = await import('node:fs');
   const { randomBytes } = await import('node:crypto');
   const motor = (process.env.AVATAR_IMAGEM_VOZ || 'edge').trim();
