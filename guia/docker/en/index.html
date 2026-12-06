@@ -681,6 +681,18 @@
       <p><a href="https://github.com/inematds/inemaccbot/blob/master/deploy/docker/README.md#heygen-estúdio-api-ou-assinatura">See how to create the key, copy the IDs, and enable each option in the README.</a></p>
     </div>
   </div>
+  <div class="bloco">
+    <h3>Signing in with your subscription, step by step</h3>
+    <p class="mut">The login is yours, done once on each server. Your password stays in your browser and never passes through the server. The official CLI README says this login is for those with a Pro or Max plan.</p>
+    <ol>
+      <li>In the server terminal, request login by code. A link and a one-time code appear, and the terminal waits.</li>
+      <li>Open the link on your computer or phone, sign in to the HeyGen account that has the plan, and enter the code.</li>
+      <li>The terminal confirms. Check that the status shows OAuth and your account. The login is saved and stays valid when the box restarts.</li>
+      <li>Turn on the subscription route and enter your avatar and voice IDs. From then on, each video is deducted from the plan's credits.</li>
+    </ol>
+    <p class="mut">If the login expires, the flow warns you and stops, without switching to the prepaid wallet. Just repeat step 1.</p>
+    <p><a href="https://github.com/inematds/inemaccbot/blob/master/deploy/docker/README.md#entrar-pela-assinatura-créditos-do-plano">The commands for each step are in the README.</a></p>
+  </div>
 </div></section>
 
 <section id="voz"><div class="wrap">

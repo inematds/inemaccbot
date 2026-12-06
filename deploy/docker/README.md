@@ -193,23 +193,58 @@ done
 
 [Referência da API HeyGen](https://github.com/heygen-com/heygen-stack/blob/main/references/api-reference.md)
 
-### Entrar pela assinatura e escolher a rota
+### Entrar pela assinatura (créditos do plano)
 
-Depois de construir a imagem, faça o login atendido no navegador usando o código
-exibido no terminal da VPS. O login fica no volume `heygen_oauth` da caixa:
+Nesta rota, o avatar é gerado com os **créditos do seu plano HeyGen**, sem a carteira
+pré-paga da API. Quem faz o login é você, uma vez por VPS, com a sua conta. A senha fica
+no seu navegador e não passa pela VPS.
+
+**Antes de começar**
+- O README oficial da CLI diz que o login OAuth é para quem tem **plano Pro ou Max**.
+- A imagem do Docker já precisa estar construída com a CLI `heygen` (`docker compose build`).
+
+**1. Peça o código na VPS**
 ```bash
+cd deploy/docker
 docker compose run --rm --no-deps --entrypoint env motores \
   -u HEYGEN_API_KEY heygen auth login --device
+```
+O terminal mostra um **link** e um **código de uso único** e fica esperando. Não feche.
+
+**2. Autorize no seu navegador**
+Abra o link no computador ou no celular, entre na conta HeyGen que tem o plano e digite o
+código. Quando você confirmar, o terminal da VPS avisa que o login deu certo.
+
+**3. Confira**
+```bash
 docker compose run --rm --no-deps --entrypoint env motores \
   -u HEYGEN_API_KEY heygen auth status
 ```
+Tem que aparecer **OAuth** e a sua conta. O login fica salvo no volume `heygen_oauth` e
+continua valendo quando o container reinicia.
 
-Confira que a credencial é OAuth e que você entrou na conta certa. Defina
-`HEYGEN_VIA=creditos` no `.env` do Docker e aplique com `docker compose up -d`.
-Para o `/promoavatar` use `| creditos`. Se o login ou o saldo estiver indisponível,
-o fluxo avisa. Ele não muda para a chave pré-paga. Consulte o saldo e o custo
-no HeyGen antes de autorizar uma geração.
-[Autenticação da CLI oficial](https://github.com/heygen-com/heygen-cli#authenticate)
+**4. Ligue a rota**
+No `.env` do Docker:
+```dotenv
+HEYGEN_VIA=creditos
+HEYGEN_AVATAR_ID=<id do seu look>
+HEYGEN_VOICE_ID=<id da sua voz>
+HEYGEN_ENGINE=avatar_iii
+```
+Depois rode `docker compose up -d`. No `/promoavatar`, use `| creditos`.
+
+**Cuidados**
+- Se existir `HEYGEN_API_KEY` no ambiente, ela sempre vence o OAuth. Por isso o comando
+  usa `env -u HEYGEN_API_KEY`.
+- O arquivo de login guarda só uma credencial: entrar por OAuth apaga a chave de API
+  salva na CLI.
+- O login pelo código não funciona em modo não interativo (CI, `HEYGEN_NONINTERACTIVE`).
+  Precisa de você no terminal.
+- Se o login vencer, o fluxo avisa e para. Ele não passa para a chave pré-paga. É só
+  repetir o passo 1.
+- Cada vídeo gasta créditos do plano: confira o saldo no HeyGen antes.
+
+Referência: [Autenticação da CLI oficial](https://github.com/heygen-com/heygen-cli#authenticate)
 
 ## O processo, do início ao fim
 

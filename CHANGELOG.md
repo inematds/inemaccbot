@@ -8,6 +8,12 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.37.14 — 06/12/2026
+- Docker: passo a passo do login OAuth da CLI do HeyGen (créditos da assinatura) no
+  `deploy/docker/README.md` e no guia `guia/docker` em PT/EN/ES: código no terminal,
+  autorização no navegador, conferência com `auth status`, `HEYGEN_VIA=creditos` e cuidados
+  (chave no ambiente vence o OAuth, credencial única, plano Pro/Max).
+
 ## 0.37.13 — 06/12/2026
 
 - Três rotas de avatar no Docker: Estúdio, API pré-paga e assinatura por OAuth.
