@@ -713,7 +713,7 @@
   <h2>Para empezar, pega este pedido en tu IA</h2>
   <ol class="tres">
     <li><p>Abre <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> en la computadora donde tus robots corren hoy. Son IAs que tocan archivos y ejecutan programas, siempre pidiendo permiso.</p></li>
-    <li><p>Pega el pedido. La IA lee el kit, mira tus robots y dice, en lenguaje simple, qué cabe en la caja y qué se traba.</p></li>
+    <li><p>Pega el pedido. Dime si quieres crear una caja nueva o actualizar una existente. Si quieres dos cajas en la misma VPS, cada una queda en su propia carpeta, con nombre y puertos distintos.</p></li>
     <li><p>Di sí solo a lo que tenga sentido. La caja sube con los horarios apagados; tú enciendes cuando quieras.</p></li>
   </ol>
   <div class="pedido">
@@ -724,11 +724,13 @@
     </div>
 <pre id="pedidoTxt">Lee el README y los archivos de la carpeta deploy/docker del repositorio https://github.com/inematds/inemaccbot. Antes de cambiar cualquier cosa, comprueba qué existe en GitHub, qué hay ya en la VPS y qué robots y automatizaciones uso. Si todavía no tengo una VPS, explica cómo elegir una y cómo dar acceso por SSH.
 
-Para cada recurso, muestra en lenguaje sencillo si está en el proyecto, si está instalado en la VPS, si está activado y qué falta para que funcione. Comprueba Codex por suscripción, bot de Telegram, voz (Edge, Kokoro, ElevenLabs y Fish), avatar HeyGen, transcripción Groq, cola y panel de yt-pub-x3, horarios, publicación y acceso privado. Haz el diagnóstico sin imprimir credenciales. Indica también qué etapas siguen dependiendo de GPU, descarga de YouTube, navegador u otros servicios.
+Confirma conmigo si quiero crear una caja nueva o actualizar una que ya existe. Para crear, usa el clon Git y el modo nueva del preparador. Si la máquina ya tiene otra caja, elige otra carpeta de proyectos, otro nombre y otros puertos. Cada caja usa sus propios datos, login y token del bot. Para actualizar, confirma cuál es la caja objetivo, conserva su configuración y usa git pull --ff-only si el código ya está en un clon. Si la caja viene de una copia de archivos, presenta la migración a clon antes de cambiar cualquier carpeta.
 
-Usa una única instalación Docker con los recursos disponibles para activarlos uno a uno. Sugiere los límites de CPU y RAM según la VPS. Empieza con los horarios y la publicación automática desactivados. Deja los servicios opcionales desactivados hasta que yo elija cuáles activar. Ofrece descargar el modelo local de Kokoro durante la instalación o después, con mi autorización y sin activar la voz automáticamente.
+Para cada recurso, muestra en lenguaje sencillo si está en el proyecto, si está instalado en la VPS, si está activado y qué falta para que funcione. Comprueba Codex mediante la suscripción, bot de Telegram, voz (Edge, Kokoro, ElevenLabs y Fish), avatar HeyGen, transcripción Groq, cola y panel del yt-pub-x3, horarios, publicación y acceso privado. Haz el diagnóstico sin imprimir credenciales. Indica también qué etapas siguen dependiendo de GPU, descarga de YouTube, navegador u otros servicios.
 
-Muestra lo que piensas instalar o actualizar y espera mi OK. En una VPS que ya tiene la caja, conserva los datos, las colas, los inicios de sesión y las configuraciones que ya funcionan. Usa mis rutas y mi lista de chats autorizados. El bot de la VPS necesita un token propio.
+Usa una única instalación Docker con los recursos disponibles para activar uno a la vez. Sugiere los límites de CPU y RAM según la VPS. Empieza con los horarios y la publicación automática desactivados. Deja los servicios opcionales desactivados hasta que yo elija cuáles activar. Ofrece descargar el modelo local de Kokoro en la instalación o después, con mi autorización y sin activar la voz automáticamente.
+
+Muestra lo que piensas instalar o actualizar y espera mi OK. En una VPS que ya tiene la caja, conserva los datos, las colas, los logins y las configuraciones que ya funcionan. Usa mis rutas y mi lista de chats autorizados. El bot de la VPS necesita un token propio.
 
 Después de mi OK, instala o actualiza la caja, prueba una etapa de IA de cada robot mediante Codex dentro de Docker y muéstrame el resultado de cada prueba. Informa por separado qué quedó instalado, qué se activó y qué quedó pendiente.</pre>
   </div>

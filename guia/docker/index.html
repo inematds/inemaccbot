@@ -713,7 +713,7 @@
   <h2>Para começar, cole este pedido na sua IA</h2>
   <ol class="tres">
     <li><p>Abra o <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> ou o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> no computador onde os seus robôs rodam hoje. São IAs que mexem em arquivos e rodam programas, sempre pedindo licença.</p></li>
-    <li><p>Cole o pedido. A IA lê o kit, olha os seus robôs e diz, em linguagem simples, o que cabe na caixa e o que trava.</p></li>
+    <li><p>Cole o pedido. Diga se quer criar uma caixa nova ou atualizar uma existente. Se quiser duas caixas na mesma VPS, cada uma fica em sua própria pasta, com nome e portas diferentes.</p></li>
     <li><p>Diga sim só ao que fizer sentido. A caixa sobe com os horários desligados; você liga quando quiser.</p></li>
   </ol>
   <div class="pedido">
@@ -723,6 +723,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar o pedido</span></button>
     </div>
 <pre id="pedidoTxt">Leia o README e os arquivos da pasta deploy/docker do repositório https://github.com/inematds/inemaccbot. Antes de alterar qualquer coisa, confira o que existe no GitHub, o que já está na VPS e quais robôs e automações eu uso. Se eu ainda não tiver uma VPS, explique como escolher uma e como dar acesso por SSH.
+
+Confirme comigo se quero criar uma caixa nova ou atualizar uma que já existe. Para criar, use o clone Git e o modo nova do preparador. Se a máquina já tiver outra caixa, escolha outra pasta de projetos, outro nome e outras portas. Cada caixa usa seus próprios dados, login e token do bot. Para atualizar, confirme qual caixa é o alvo, preserve a configuração dela e use git pull --ff-only se o código já estiver em um clone. Se a caixa veio de uma cópia de arquivos, apresente a migração para clone antes de trocar qualquer pasta.
 
 Para cada recurso, mostre em linguagem simples se está no projeto, se está instalado na VPS, se está ligado e o que falta para funcionar. Confira Codex pela assinatura, bot do Telegram, voz (Edge, Kokoro, ElevenLabs e Fish), avatar HeyGen, transcrição Groq, fila e painel do yt-pub-x3, horários, publicação e acesso privado. Faça o diagnóstico sem imprimir credenciais. Diga também quais etapas ainda dependem de GPU, download do YouTube, navegador ou outros serviços.
 

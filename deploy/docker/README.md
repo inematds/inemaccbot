@@ -11,8 +11,73 @@ Codex para tudo**.
 - **Onde:** VPS6 (4 vCPU, 15 GB, sem GPU; IP e chave em `~/projetos/wifi/VPS.md`, fora deste repo público), container `inema-motores`.
 - **IA:** só Codex (assinatura ChatGPT, conta inematds, `~/.codex` do nmaldaner montado).
   Não há Claude no container: `claude` é um aviso que sai com 127 e diz qual passo trocar.
-- **Código:** não fica na imagem. Os repos moram em `/home/nmaldaner/projetos` no host e entram
-  no MESMO caminho (os `ia.yaml`, `.env` e links usam caminho absoluto).
+- **Código:** os clones ficam na pasta de projetos que você escolher no host. Na caixa, eles
+  são montados em `/home/nmaldaner/projetos`, o caminho esperado pelos motores.
+
+## Criar ou atualizar por clone Git
+
+Use Git, Python 3 e Docker Compose na VPS. Rode os comandos com um usuário normal
+que tenha acesso ao Docker.
+
+### Caixa nova
+
+```bash
+mkdir -p ~/caixas/video-1
+cd ~/caixas/video-1
+git clone https://github.com/inematds/inemaccbot.git
+cd inemaccbot/deploy/docker
+./diagnostico.sh
+./preparar-clone.sh nova video-1 8202 8090
+```
+
+O preparo clona os motores públicos, gera os catálogos e cria os dois arquivos `.env`.
+O login Codex, as chaves e os perfis desta instalação ficam em
+`~/caixas/video-1/.inema-home`. O comando de preparo não inicia a caixa.
+
+Revise os limites de CPU e RAM no `.env` do Docker. Se for ligar o Telegram,
+configure um token próprio e os chats permitidos no `.env` do bot. Em seguida:
+
+```bash
+docker compose config --quiet
+docker compose build
+docker compose run --rm --no-deps --entrypoint codex motores login --device-auth
+docker compose up -d
+./diagnostico.sh
+```
+
+O exemplo mantém horários e publicação desligados. Os repos privados e scripts
+específicos da Spark ficam fora desse procedimento. Para as rotinas que dependem
+deles, o diagnóstico e o preparo indicam o que está presente. O agregador
+`radar-viral` precisa ser fornecido separadamente para executar sua rotina de entrega.
+
+### Atualizar uma caixa que já é um clone
+
+```bash
+cd ~/caixas/video-1/inemaccbot
+git pull --ff-only
+cd deploy/docker
+./preparar-clone.sh atualizar
+docker compose config --quiet
+docker compose up -d --build
+./diagnostico.sh
+```
+
+Use `./preparar-clone.sh atualizar --motores` se também quiser buscar atualizações
+dos motores que são clones Git. Os arquivos `.env`, logins, volumes e filas
+existentes são preservados. Se a instalação antiga veio de uma cópia e não tem
+`.git`, prepare um clone e planeje a migração dos dados antes de substituir a caixa.
+
+### Mais de uma caixa na mesma máquina
+
+Crie outro clone **em outra pasta de projetos** e escolha um nome e duas portas
+que estejam livres no host. Por exemplo, `~/caixas/video-2/inemaccbot` com
+`./preparar-clone.sh nova video-2 8203 8091`. Cada caixa recebe seu próprio
+container, imagem, volume e pasta de login. Use um token do Telegram por caixa
+e uma única fila de publicação ativa por canal.
+
+As portas escolhidas são do host. Dentro da caixa, o painel x3 continua na 8090
+e os vídeos na 8202. Para acesso pela Tailscale, aponte o encaminhamento para
+a porta local da caixa escolhida.
 
 ## O que roda dentro
 
@@ -78,10 +143,10 @@ docker compose exec -T motores sh -c '
    instalações novas e rode `docker compose up -d --build`. O entrypoint
    sobe o Xvfb `:99`, confere o login do Codex, converte os `ia.yaml`, faz `npm ci`/build x86 quando
    o código mudou, liga o supercronic e roda o bot. Sem token, fica de pé só com os timers.
-4. 🧠 **Parear**: `/ping` no bot novo. `ALLOWED_CHAT_IDS` já vem com os chats do bot da spark.
-5. 🧠 **Virar os timers** (motor por motor, nunca os dois lados juntos): na spark
-   `systemctl --user disable --now <timers>`; na VPS `MOTORES_TIMERS=clima` (ou `radar`, `todos`)
-   no `deploy/docker/.env` e `docker compose up -d`.
+4. 🧠 **Parear**: confira `ALLOWED_CHAT_IDS` no `.env` do bot e teste `/ping` no chat autorizado.
+5. 🧠 **Ativar horários**: quando for usar uma rotina, configure seu grupo em `MOTORES_TIMERS`
+   no `.env` do Docker e aplique com `docker compose up -d`. Confira se a rotina ou o canal
+   já são atendidos por outra caixa para evitar entregas duplicadas.
 6. ⚙️ **Rodar**: o bot atende os pedidos; o supercronic dispara os timers nos horários da spark
    (crontab no fuso America/Sao_Paulo); `inema-timer` registra em `inemaccbot/state/timers/<nome>.log`.
 7. 🧠 **Acompanhar**: `docker compose logs -f`, `state/timers/*.log`, `docker stats inema-motores`.

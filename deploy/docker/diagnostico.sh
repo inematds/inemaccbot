@@ -11,6 +11,10 @@ campo() {
         sub(/^[^=]+=[[:space:]]*/, ""); valor=$0
     } END { if (valor != "") print valor }' "$arquivo"
 }
+home_caixa="$(campo .env INEMA_HOME_HOST)"
+home_caixa="${home_caixa#\'}"
+home_caixa="${home_caixa%\'}"
+home_caixa="${home_caixa:-/home/nmaldaner}"
 presente() {
     if [[ -f "$2" ]]; then printf '%s: presente\n' "$1"; else printf '%s: falta\n' "$1"; fi
 }
@@ -48,7 +52,7 @@ configurado 'Lista de chats' ALLOWED_CHAT_IDS ../../.env
 configurado 'Senha do painel' X3_PAINEL_SENHA .env
 configurado 'IDs do avatar' HEYGEN_AVATAR_ID .env
 for item in GROQ_API_KEY HEYGEN_API_KEY ELEVENLABS_API_KEY FISH_AUDIO_API_KEY; do
-    configurado "$item" "$item" .env "$projetos/wifi/.env" "$HOME/.config/inema/.env" "$projetos/../.config/inema/.env" "$projetos/../.config/inema/openpcbotv2.env"
+    configurado "$item" "$item" .env "$projetos/wifi/.env" "$home_caixa/.config/inema/.env" "$home_caixa/.config/inema/openpcbotv2.env"
 done
 
 printf '\nEstado do container\n'
@@ -60,11 +64,12 @@ if ! docker info >/dev/null 2>&1; then
     echo 'Docker: daemon indisponível para este usuário.'
     exit 0
 fi
-if [[ "$(docker inspect --format '{{.State.Running}}' inema-motores 2>/dev/null || true)" != true ]]; then
-    echo 'inema-motores: não está em execução. Confira os arquivos acima antes de subir.'
+container="$(docker compose ps --status running -q motores 2>/dev/null || true)"
+if [[ -z "$container" ]]; then
+    echo 'Container desta instalação: parado ou ausente. Confira os arquivos acima antes de subir.'
     exit 0
 fi
-docker exec inema-motores sh -c '
+docker exec "$container" sh -c '
     for nome in VOZ_ATIVA WHISPER_GROQ X3 X3_PUBLICAR; do
         valor=$(printenv "$nome" || true)
         case "$valor" in 0) texto=desligado;; 1) texto=ligado;; *) texto=indefinido;; esac

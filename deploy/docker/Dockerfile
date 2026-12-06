@@ -1,8 +1,7 @@
 # inema-motores — inemaccbot + motores de vídeo num container só, tudo pelo Codex.
 #
-# O código NÃO entra na imagem: os repos moram no host (/home/nmaldaner/projetos)
-# e entram por bind mount no MESMO caminho, porque os ia.yaml, .env e links
-# simbólicos dos repos usam caminhos absolutos de /home/nmaldaner. A imagem só
+# O código NÃO entra na imagem. Os repos do host são montados em
+# /home/nmaldaner/projetos, o caminho esperado pelos motores. A imagem só
 # traz as ferramentas: Node 22, Python, ffmpeg, Xvfb, Chromium do Playwright,
 # Codex CLI e o supercronic (os timers). Claude Code NÃO existe aqui: o
 # `claude` do PATH é um aviso que falha (claude-desativado).
@@ -43,9 +42,12 @@ RUN arch=$(dpkg --print-architecture) \
        "https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSAO}/supercronic-linux-${arch}" \
     && chmod +x /usr/local/bin/supercronic
 
-# Usuário com o MESMO uid/gid do nmaldaner da VPS6: os arquivos criados no bind
-# mount ficam dele, e o host continua podendo mexer nos repos.
-RUN groupadd -g ${GID} nmaldaner && useradd -m -u ${UID} -g ${GID} -s /bin/bash nmaldaner
+# Usa o UID/GID escolhido para que o dono dos repos no host possa editar os arquivos.
+# A imagem oficial do Node já reserva o UID 1000 para o usuário node.
+RUN test "$UID" -gt 0 && test "$GID" -gt 0 \
+    && if [ "$(id -u node)" = "$UID" ]; then userdel node; fi \
+    && if ! getent group "$GID" >/dev/null; then groupadd -g "$GID" nmaldaner; fi \
+    && useradd -m -u "$UID" -g "$GID" -s /bin/bash nmaldaner
 
 # Dependências de sistema do Chromium (como root) e o navegador (como o usuário,
 # em ~/.cache/ms-playwright, que é onde o heygen-perfil.mjs procura).

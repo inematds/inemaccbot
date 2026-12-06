@@ -6,20 +6,20 @@
 # O bot fala com o Telegram por saída (long polling). Portas, só em 127.0.0.1 e expostas para a
 # tailnet pelo `tailscale serve` do host: 8202 (vídeos prontos) e 8090 (painel do yt-pub-x3).
 # Convive com OpenBot, Nod e open-webui: teto de memória e CPU abaixo.
-name: inema-motores
+name: ${INEMA_INSTANCIA:-inema-motores}
 
 services:
   motores:
     build:
       context: .
       args:
-        UID: "1001"
-        GID: "1001"
+        UID: "${INEMA_UID:-1001}"
+        GID: "${INEMA_GID:-1001}"
         KOKORO_PREINSTALADO: "${KOKORO_PREINSTALADO:-0}"
-    image: inema-motores:latest
-    container_name: inema-motores
+    image: ${INEMA_INSTANCIA:-inema-motores}:latest
+    container_name: ${INEMA_INSTANCIA:-inema-motores}
     # O painel do x3 só aceita o Host com o nome da máquina: use o nome curto da tailnet (X3_PAINEL_HOST no .env).
-    hostname: ${X3_PAINEL_HOST:-inema-motores}
+    hostname: ${X3_PAINEL_HOST:-${INEMA_INSTANCIA:-inema-motores}}
     restart: unless-stopped
     init: true
     stop_grace_period: 120s
@@ -30,8 +30,8 @@ services:
       - no-new-privileges:true
     # Só no loopback do host; quem expõe é a Tailscale (tailscale serve --tcp 8202).
     ports:
-      - "127.0.0.1:8202:8202"
-      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:${INEMA_PORTA_VIDEOS:-8202}:8202"
+      - "127.0.0.1:${INEMA_PORTA_X3:-8090}:8090"
     env_file:
       - .env
     environment:
@@ -66,8 +66,8 @@ services:
       X3: ${X3:-1}
       X3_PUBLICAR: ${X3_PUBLICAR:-0}
     volumes:
-      # Repos no MESMO caminho do host (ia.yaml, .env e links usam caminho absoluto).
-      - /home/nmaldaner/projetos:/home/nmaldaner/projetos
+      # O container mantém o caminho esperado pelos motores. O host pode usar outra pasta.
+      - "${INEMA_PROJETOS_HOST:-../../..}:/home/nmaldaner/projetos"
       # Catálogo do bot só com os repos que existem aqui (gerado pelo sincronizar.sh).
       - type: bind
         source: ./fluxos.vps.json
@@ -82,23 +82,23 @@ services:
         bind:
           create_host_path: false
       # Login do Codex (conta inematds). Leitura e escrita: o token se renova sozinho.
-      - /home/nmaldaner/.codex:/home/nmaldaner/.codex
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.codex:/home/nmaldaner/.codex"
       # Chaves e modelos (somente leitura). O wifi/.env do host é link para cá.
-      - /home/nmaldaner/.config/inema:/home/nmaldaner/.config/inema:ro
-      - /home/nmaldaner/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/inema:/home/nmaldaner/.config/inema:ro"
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/yt-pubx:/home/nmaldaner/.config/yt-pubx:ro"
       # Logins do YouTube por canal do x3 (o painel grava ao autenticar): leitura e escrita.
-      - /home/nmaldaner/.config/yt-pub-x3:/home/nmaldaner/.config/yt-pub-x3
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.config/yt-pub-x3:/home/nmaldaner/.config/yt-pub-x3"
       # Motor compartilhado do reel (promoavatar/montar-reel.py usa ~/.claude/skills/reel-edita-inema; cópia da spark).
-      - /home/nmaldaner/.claude/skills:/home/nmaldaner/.claude/skills:ro
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.claude/skills:/home/nmaldaner/.claude/skills:ro"
       # Perfil do Chromium do estúdio HeyGen (login do Nei).
-      - /home/nmaldaner/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot
+      - "${INEMA_HOME_HOST:-/home/nmaldaner}/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot"
       # Avatar pela API: o mesmo arquivo por cima dos dois estúdios (os repos não mudam).
       - ./heygen-api.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.mjs:ro
       - ./heygen-api.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.mjs:ro
       # Download: id do modo imagem sai da pasta local; os outros seguem para o original do repo.
       - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:ro
       - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-estudio-baixar.mjs:ro
-      - /home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:/opt/inema/heygen-estudio-baixar.orig.mjs:ro
+      - "${INEMA_PROJETOS_HOST:-../../..}/explicavideos/engine/heygen-estudio-baixar.mjs:/opt/inema/heygen-estudio-baixar.orig.mjs:ro"
       # Estado do container (travas, ia.yaml convertidos, cota) sobrevive a rebuild.
       - estado:/home/nmaldaner/.local/state
     logging:

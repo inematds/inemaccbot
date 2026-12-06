@@ -713,7 +713,7 @@
   <h2>To start, paste this request into your AI</h2>
   <ol class="tres">
     <li><p>Open <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> or <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> on the computer where your robots run today. They're AIs that work with files and run programs, always asking permission.</p></li>
-    <li><p>Paste the request. The AI reads the kit, looks at your robots and tells you, in simple language, what fits in the box and what gets stuck.</p></li>
+    <li><p>Paste the request. Say whether you want to create a new box or update an existing one. If you want two boxes on the same VPS, each one goes in its own folder, with a different name and ports.</p></li>
     <li><p>Say yes only to what makes sense. The box starts with the schedules off; you turn them on when you want.</p></li>
   </ol>
   <div class="pedido">
@@ -722,15 +722,17 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the request</span></button>
     </div>
-<pre id="pedidoTxt">Read the README and the files in the deploy/docker folder of the repository https://github.com/inematds/inemaccbot. Before changing anything, check what exists on GitHub, what is already on the VPS, and which robots and automations I use. If I don't have a VPS yet, explain how to choose one and how to give SSH access.
+<pre id="pedidoTxt">Read the README and the files in the deploy/docker folder of the repository https://github.com/inematds/inemaccbot. Before changing anything, check what exists on GitHub, what is already on the VPS, and which robots and automations I use. If I don't have a VPS yet, explain how to choose one and how to set up SSH access.
 
-For each feature, show in plain language whether it is in the project, whether it is installed on the VPS, whether it is turned on, and what is still missing for it to work. Check Codex through the subscription, the Telegram bot, voice (Edge, Kokoro, ElevenLabs and Fish), the HeyGen avatar, Groq transcription, the yt-pub-x3 queue and panel, schedules, publishing and private access. Run the diagnosis without printing credentials. Also say which steps still depend on a GPU, YouTube download, a browser or other services.
+Confirm with me whether I want to create a new box or update an existing one. To create one, use the Git clone and the preparer's new mode. If the machine already has another box, choose a different projects folder, a different name, and different ports. Each box uses its own data, login, and bot token. To update, confirm which box is the target, preserve its configuration, and use git pull --ff-only if the code is already in a clone. If the box came from a copy of files, present the migration to a clone before swapping any folder.
 
-Use a single Docker installation with the available features, to activate one at a time. Suggest CPU and RAM limits according to the VPS. Start with schedules and automatic publishing turned off. Leave the optional services turned off until I choose which ones to activate. Offer to download the local Kokoro model during installation or later, with my authorization and without activating the voice automatically.
+For each feature, show me in plain language whether it is in the project, whether it is installed on the VPS, whether it is turned on, and what is missing for it to work. Check Codex via subscription, the Telegram bot, voice (Edge, Kokoro, ElevenLabs, and Fish), HeyGen avatar, Groq transcription, the yt-pub-x3 queue and panel, schedules, publishing, and private access. Run the diagnostics without printing credentials. Also tell me which steps still depend on a GPU, YouTube download, a browser, or other services.
 
-Show what you plan to install or update and wait for my OK. On a VPS that already has the box, preserve the data, queues, logins and settings that already work. Use my paths and my list of authorized chats. The VPS bot needs its own token.
+Use a single Docker installation with the available features, so I can activate them one at a time. Suggest CPU and RAM limits based on the VPS. Start with schedules and automatic publishing turned off. Leave the optional services off until I choose which ones to activate. Offer to download the local Kokoro model during installation or later, with my authorization and without activating the voice automatically.
 
-After my OK, install or update the box, test one AI step of each robot through Codex inside Docker, and show me the result of each test. Report separately what was installed, what was activated, and what is still pending.</pre>
+Show me what you plan to install or update and wait for my OK. On a VPS that already has the box, preserve the data, queues, logins, and settings that already work. Use my paths and my list of authorized chats. The VPS bot needs its own token.
+
+After my OK, install or update the box, test one AI step of each robot through Codex inside Docker, and show me the result of each test. Report separately what was installed, what was activated, and what is pending.</pre>
   </div>
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">

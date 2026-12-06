@@ -8,6 +8,13 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.36.13 — 06/12/2026
+
+- Instalação via clone na VPS. O preparador separa caixa nova de atualização e
+  permite buscar os motores públicos sem depender da máquina de origem.
+- Nome, portas e pasta privada próprios por caixa. Guia e prompt PT/EN/ES
+  explicam como atualizar uma caixa existente ou criar outra na mesma máquina.
+
 ## 0.35.13 — 06/12/2026
 
 - Docker único com ativação por recurso: configuração inicial com voz, HeyGen, Groq,

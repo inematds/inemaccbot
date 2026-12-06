@@ -1,0 +1,5 @@
+.env
+.env.*
+vps.local
+*.vps.json
+__pycache__/

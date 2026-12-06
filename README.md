@@ -14,7 +14,7 @@ Guia completo (landing + passo a passo): **https://inematds.github.io/inemaccbot
 
 Fábrica numa caixa (o bot e os robôs de vídeo num servidor alugado, em Docker, só com o Codex): **https://inematds.github.io/inemaccbot/guia/docker/**
 
-[Prompt de instalação do Docker](deploy/docker/PROMPT-INSTALACAO.md) e [opções de ativação](deploy/docker/README.md#uma-caixa-ativação-por-recurso).
+[Criar ou atualizar uma caixa por clone Git](deploy/docker/README.md#criar-ou-atualizar-por-clone-git) · [Prompt de instalação do Docker](deploy/docker/PROMPT-INSTALACAO.md) · [Opções de ativação](deploy/docker/README.md#uma-caixa-ativação-por-recurso)
 
 Mapa da arquitetura (diagramas do bot, do `promoavatar` e do `promoavatar3`, os arquivos de
 configuração e onde alterar cada coisa): **https://inematds.github.io/inemaccbot/guia/arquitetura.html**
