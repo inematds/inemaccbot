@@ -36,6 +36,20 @@ RUN pip3 install --no-cache-dir --break-system-packages edge-tts kokoro-onnx sou
 # Codex CLI (assinatura ChatGPT; o login vem do ~/.codex montado).
 RUN npm install -g @openai/codex@${CODEX_VERSAO} && codex --version
 
+# CLI oficial com OAuth. O login fica em um volume separado de cada instalação.
+RUN set -eu; arch=$(dpkg --print-architecture); \
+    case "$arch" in \
+      amd64) soma=38b8e74f514dca2633f5c45cc180e42483a6105216d7abbe4cdf3e15a76b1016 ;; \
+      arm64) soma=9388d9ea28e1257935ae472a5914e16502145f84c1a70776b223af76bd5e5799 ;; \
+      *) echo "HeyGen CLI não distribuída para $arch" >&2; exit 1 ;; \
+    esac; \
+    curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+      "https://github.com/heygen-com/heygen-cli/releases/download/v0.13.0/heygen_v0.13.0_linux_${arch}.tar.gz" \
+      -o /tmp/heygen.tar.gz; \
+    printf '%s  %s\n' "$soma" /tmp/heygen.tar.gz | sha256sum -c -; \
+    tar -xzf /tmp/heygen.tar.gz -C /usr/local/bin heygen; \
+    rm /tmp/heygen.tar.gz; heygen --version
+
 # supercronic: cron de container (lê crontab, loga no stdout, respeita TZ).
 RUN arch=$(dpkg --print-architecture) \
     && curl -fsSL -o /usr/local/bin/supercronic \
@@ -61,6 +75,7 @@ RUN npx -y playwright@${PLAYWRIGHT_VERSAO} install chromium \
     # Chromium com janela (estúdio HeyGen) não grava ~/.config/chromium e morre
     # com SIGTRAP no crashpad (02/12/2026). O headless não sente.
     && mkdir -p ~/.npm-global/bin ~/.local/bin ~/.local/state ~/.cache ~/.config ~/.config/yt-pub-x3 \
+    && mkdir -m 700 ~/.heygen \
     && ln -s /usr/local/bin/codex ~/.npm-global/bin/codex \
     && ln -s /usr/local/bin/claude ~/.local/bin/claude \
     && ln -s /usr/local/bin/claude ~/.npm-global/bin/claude

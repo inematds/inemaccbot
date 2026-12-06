@@ -347,7 +347,7 @@ export interface EntradaGerar {
  * Não baixa nada: quem baixa é a fase `baixar`, pelo título, sem saber se o
  * vídeo veio da API ou da mão de alguém.
  */
-export function criarHeygenGerar(cliente: ClienteHeygen): Tarefa {
+export function criarHeygenGerar(cliente: ClienteHeygen, cobranca: 'api' | 'creditos' = 'api'): Tarefa {
   return async (ctx: ContextoTarefa): Promise<string> => {
     if (ctx.sinal.aborted) {
       throw ctx.sinal.reason instanceof Error
@@ -376,6 +376,9 @@ export function criarHeygenGerar(cliente: ClienteHeygen): Tarefa {
       // causa do medidor, não da conta.
       const saldo = await cliente.saldo(ctx.sinal);
       if (saldo !== null && saldo < PISO_POR_VIDEO) {
+        if (cobranca === 'creditos') {
+          throw new Error(`heygen.gerar: saldo da assinatura de ${saldo} crédito(s). Confira o saldo do HeyGen.`);
+        }
         throw new Error(
           `heygen.gerar: carteira da HeyGen com US$ ${saldo.toFixed(2)} — menos que o custo de um vídeo `
           + `(~US$ ${PISO_POR_VIDEO.toFixed(2)}). Recarregue antes de usar | api.`,

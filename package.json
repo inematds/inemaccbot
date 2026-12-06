@@ -1,6 +1,6 @@
 {
   "name": "inemaccbot",
-  "version": "0.36.13",
+  "version": "0.37.13",
   "private": true,
   "type": "module",
   "scripts": {

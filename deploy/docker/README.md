@@ -115,7 +115,7 @@ aplique com `docker compose up -d`.
 | Narração | `VOZ_ATIVA=1` e `VOZ_MOTORES=edge` (ou o motor escolhido). ElevenLabs e Fish precisam da chave correspondente. |
 | Kokoro | Se quiser o modelo local pré-baixado (~340 MB), use `KOKORO_PREINSTALADO=1` antes de `docker compose up -d --build`. Se preferir baixar depois, execute `docker compose exec -T motores inema-kokoro` e os arquivos ficam no volume de estado. Para usar a voz, ligue `VOZ_ATIVA` e selecione `kokoro`. |
 | Imagem e voz | `HEYGEN_VIA=imagem`, `VOZ_ATIVA=1`, `AVATAR_IMAGEM_VOZ=edge` (ou `kokoro`) e `AVATAR_IMAGEM` apontando para uma imagem acessível dentro da caixa. |
-| Avatar HeyGen | `HEYGEN_VIA=api`, chave autorizada e IDs do avatar e da voz. O modo `creditos` usa a CLI com login OAuth. |
+| Avatar HeyGen | Escolha Estúdio, API pré-paga ou créditos da assinatura. Veja [como escolher avatar e voz](#heygen-estúdio-api-ou-assinatura). |
 | Transcrição Groq | `WHISPER_GROQ=1` e chave Groq autorizada na configuração privada. |
 | x3 em simulação e painel | `X3=1`, `X3_PUBLICAR=0`, senha e rede do painel. O acesso remoto pela Tailscale é configurado no host. |
 | Horários e publicação real | Deixe vazios/desligados até identificar o destino, autenticar os canais e decidir quais rotinas devem rodar. |
@@ -129,6 +129,87 @@ docker compose exec -T motores sh -c '
   mkdir -p "$destino"
   cp -n /opt/kokoro/kokoro-v1.0.onnx /opt/kokoro/voices-v1.0.bin "$destino/"'
 ```
+
+## HeyGen: Estúdio, API ou assinatura
+
+| Opção | `HEYGEN_VIA` | Como funciona |
+|---|---|---|
+| **Estúdio** | `estudio` | Abre o Estúdio no Chromium da VPS com um perfil próprio já autenticado. Usa o avatar e a voz do template salvo. O status e o download usam a API de leitura. |
+| **API pré-paga** | `api` | Envia o vídeo por chave de API e usa a carteira separada da API. Seleciona avatar e voz pelos IDs. |
+| **Assinatura** | `creditos` | A CLI oficial usa OAuth para criar, consultar e baixar. A geração usa os créditos do plano da conta que você autenticou. Seleciona avatar e voz pelos IDs. |
+
+`HEYGEN_VIA=imagem` continua sendo a opção de foto com narração sem HeyGen. O exemplo
+da caixa começa em `desativado`.
+
+### Escolher ou criar o avatar e a voz
+
+1. Abra **Avatar → Avatars** no HeyGen. Escolha um avatar pronto ou crie um **Digital Twin**
+   com uma gravação sua. Envie também o vídeo de consentimento pedido pelo HeyGen.
+   Para outra pessoa, use o material e o consentimento dela.
+   [Guia de Digital Twin](https://help.heygen.com/en/articles/12089286-create-your-first-digital-twin-video-avatar-with-avatar-iv)
+   · [Vídeo de consentimento](https://help.heygen.com/en/articles/12092609-recording-your-consent-video)
+2. Em **Avatar → Voices**, escolha e ouça uma voz da biblioteca ou use a opção de clonar
+   sua voz, conforme o seu plano. Ouça uma frase com nomes do seu roteiro no idioma e
+   sotaque desejados. Você pode marcar essa voz como principal do avatar.
+   [Guia de vozes](https://help.heygen.com/en/articles/9834925-how-to-get-started-with-voices)
+3. No **Estúdio**, salve um template com o visual e a voz escolhidos e use o nome
+   esperado pelo motor que vai gerar o vídeo, por exemplo `TEMPLATE-AVATAR16`.
+   Para operar o Estúdio na VPS, faça o login no Chromium em um ambiente gráfico privado
+   usando o mesmo diretório de perfil que o motor recebe em `--perfil`.
+   Nas rotas **API** e **Assinatura**, use o ID do visual (*look*) e o ID da voz no
+   `.env` do Docker:
+   ```dotenv
+   HEYGEN_AVATAR_ID=
+   HEYGEN_VOICE_ID=
+   HEYGEN_ENGINE=avatar_iii
+   ```
+   Confira se o visual é compatível com o motor selecionado. No fluxo `/promoavatar`,
+   os visuais e vozes podem ser definidos por alvo no `flow.json` do projeto.
+
+### Onde pegar a chave e consultar os IDs sem gerar vídeo
+
+No HeyGen, abra [**Developers → API keys**](https://app.heygen.com/settings/api) na conta ou no espaço de trabalho que contém
+o avatar. Crie uma chave e guarde em `HEYGEN_API_KEY` no `.env` privado do Docker.
+Para consultar catálogos, status ou baixar um vídeo existente, use uma chave só de
+leitura. A geração pela API pré-paga pede permissão de criação de vídeos.
+[Chaves e cobrança da API](https://help.heygen.com/en/articles/10060327-heygen-api-pricing-credits-explained)
+
+Estas consultas `GET` recuperam dados existentes e não disparam uma geração:
+
+| Consulta | O que usar |
+|---|---|
+| `GET /v3/avatars/looks` | O `id` do visual escolhido vai em `HEYGEN_AVATAR_ID`. |
+| `GET /v3/voices` | O `voice_id` da voz escolhida vai em `HEYGEN_VOICE_ID`. |
+| `GET /v3/videos/{id}` | Retorna o estado do vídeo. Quando pronto, `video_url` aponta para o arquivo. |
+
+Exemplo de leitura, com uma chave já carregada no ambiente. O cabeçalho vai
+pela entrada do `curl`, sem pôr o valor da chave nos argumentos do processo:
+```bash
+for recurso in avatars/looks voices; do
+  printf 'header = "X-Api-Key: %s"\n' "$HEYGEN_API_KEY" |
+    curl --fail --silent --show-error --config - "https://api.heygen.com/v3/$recurso"
+done
+```
+
+[Referência da API HeyGen](https://github.com/heygen-com/heygen-stack/blob/main/references/api-reference.md)
+
+### Entrar pela assinatura e escolher a rota
+
+Depois de construir a imagem, faça o login atendido no navegador usando o código
+exibido no terminal da VPS. O login fica no volume `heygen_oauth` da caixa:
+```bash
+docker compose run --rm --no-deps --entrypoint env motores \
+  -u HEYGEN_API_KEY heygen auth login --device
+docker compose run --rm --no-deps --entrypoint env motores \
+  -u HEYGEN_API_KEY heygen auth status
+```
+
+Confira que a credencial é OAuth e que você entrou na conta certa. Defina
+`HEYGEN_VIA=creditos` no `.env` do Docker e aplique com `docker compose up -d`.
+Para o `/promoavatar` use `| creditos`. Se o login ou o saldo estiver indisponível,
+o fluxo avisa. Ele não muda para a chave pré-paga. Consulte o saldo e o custo
+no HeyGen antes de autorizar uma geração.
+[Autenticação da CLI oficial](https://github.com/heygen-com/heygen-cli#authenticate)
 
 ## O processo, do início ao fim
 

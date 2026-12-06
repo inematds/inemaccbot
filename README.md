@@ -16,6 +16,8 @@ Fábrica numa caixa (o bot e os robôs de vídeo num servidor alugado, em Docker
 
 [Criar ou atualizar uma caixa por clone Git](deploy/docker/README.md#criar-ou-atualizar-por-clone-git) · [Prompt de instalação do Docker](deploy/docker/PROMPT-INSTALACAO.md) · [Opções de ativação](deploy/docker/README.md#uma-caixa-ativação-por-recurso)
 
+[HeyGen no Docker: Estúdio, API ou assinatura](deploy/docker/README.md#heygen-estúdio-api-ou-assinatura)
+
 Mapa da arquitetura (diagramas do bot, do `promoavatar` e do `promoavatar3`, os arquivos de
 configuração e onde alterar cada coisa): **https://inematds.github.io/inemaccbot/guia/arquitetura.html**
 

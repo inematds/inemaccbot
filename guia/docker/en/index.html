@@ -572,7 +572,7 @@
     <thead><tr><th>System</th><th>What it does</th><th>Through Codex?</th><th>State today</th></tr></thead>
     <tbody>
       <tr><th data-l="System">Request bot</th><td data-l="What it does">receives the request and returns the link</td><td data-l="Through Codex?">yes</td><td data-l="State today">starts and loads everything; new bot live since Dec 2, 2026</td></tr>
-      <tr><th data-l="System">Reels and explainers</th><td data-l="What it does">script, avatar and assembly</td><td data-l="Through Codex?">yes</td><td data-l="State today">the avatar is produced through the HeyGen API; it needs a balance or the subscription login. Meanwhile, the video comes out with an image and voice in place of the avatar (tested on Dec 3, 2026)</td></tr>
+      <tr><th data-l="System">Reels and explainers</th><td data-l="What it does">script, avatar and assembly</td><td data-l="Through Codex?">yes</td><td data-l="State today">Choose Studio, prepaid API, or HeyGen subscription credits.</td></tr>
       <tr><th data-l="System">Remade video</th><td data-l="What it does">starts from a reference video</td><td data-l="Through Codex?">yes</td><td data-l="State today">YouTube blocks the download from the server</td></tr>
       <tr><th data-l="System">Weather</th><td data-l="What it does">daily weather video</td><td data-l="Through Codex?">yes</td><td data-l="State today">tested up to the download: YouTube blocked it</td></tr>
       <tr><th data-l="System">Viral radar</th><td data-l="What it does">5 niches, one video per day</td><td data-l="Through Codex?">yes</td><td data-l="State today">the publishing queue is still on the other computer</td></tr>
@@ -596,8 +596,8 @@
     </div>
     <div class="bloco">
       <h3>Logins only you can do</h3>
-      <p>On the server, the avatar no longer uses the studio browser: it is produced through the HeyGen API. That API can be paid for in two ways: with a prepaid balance, or with your subscription credits, connected by a one-time login (also without a browser on the server). You still need to choose one of the two.</p>
-      <p class="medido">The box doesn't store passwords: the logins stay on the server, outside it.</p>
+      <p>Studio needs a logged-in browser. The prepaid API uses a key. To spend your subscription credits, sign in to the HeyGen CLI with a code in your browser.</p>
+      <p class="medido">Each box keeps its login in a private space on the server.</p>
     </div>
   </div>
   <p class="analogia"><b>Like in everyday life:</b> in a move, the big fridge doesn't fit through the new apartment's door. Either it stays at the old house, or you buy a smaller one, or you pay someone to hoist it through the window.</p>
@@ -667,12 +667,18 @@
   <p class="sub">A 10-minute video costs less than 1 US cent. Prices checked on Dec 2, 2026 on the official pages of <a href="https://groq.com/pricing" target="_blank" rel="noopener">Groq</a> and <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Gemini</a>; they may change.</p>
   <div class="duas">
     <div class="bloco">
-      <h3>Avatar: through the HeyGen API</h3>
-      <p class="mut">On the server, the avatar doesn't go through the browser studio: it is requested directly from the HeyGen API (programmatic access, without opening the site), on Avatar III: about US$ 1 per minute on our account, taken from a prepaid balance separate from the subscription. The other route, also without a browser, uses the subscription credits with a one-time login.</p>
+      <h3>Three ways to generate with HeyGen</h3>
+      <ul>
+        <li>Studio: uses the avatar and voice saved in your video template, with the browser logged in.</li>
+        <li>Prepaid API: uses a key and charges the API wallet.</li>
+        <li>Subscription: the CLI, HeyGen's terminal tool, uses your plan's credits with OAuth login. The same login tracks and downloads the video.</li>
+      </ul>
     </div>
     <div class="bloco">
-      <h3>Where it stands today (Dec 3, 2026)</h3>
-      <p class="mut">Decided: API, Avatar III. But the API's prepaid balance is at zero and the subscription login hasn't been done on the server yet, so the avatar doesn't come out there yet. Meanwhile, the video comes out with an image in place of the face and one of the voices below. The YouTube download is still blocked on the server.</p>
+      <h3>Choose the avatar and voice</h3>
+      <p class="mut">In HeyGen, choose an avatar and a voice from the library or create your Digital Twin by recording your consent. Listen to the voice before generating. You can use your own cloned voice or a ready-made voice.</p>
+      <p class="mut">To look up the avatar and voice IDs or check a video that was already generated, use a read key in Developers → API keys. Looking up this data and downloading a finished file does not trigger a new generation.</p>
+      <p><a href="https://github.com/inematds/inemaccbot/blob/master/deploy/docker/README.md#heygen-estúdio-api-ou-assinatura">See how to create the key, copy the IDs, and enable each option in the README.</a></p>
     </div>
   </div>
 </div></section>

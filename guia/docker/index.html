@@ -572,7 +572,7 @@
     <thead><tr><th>Sistema</th><th>O que faz</th><th>Pelo Codex?</th><th>Estado hoje</th></tr></thead>
     <tbody>
       <tr><th data-l="Sistema">Bot de pedidos</th><td data-l="O que faz">recebe o pedido e devolve o link</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">liga e carrega tudo; bot novo no ar desde 02/12/2026</td></tr>
-      <tr><th data-l="Sistema">Reels e explicativos</th><td data-l="O que faz">roteiro, avatar e montagem</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">o avatar sai pela API do HeyGen; falta saldo ou o login da assinatura. Enquanto isso, o vídeo sai com imagem e voz no lugar do avatar (testado em 03/12/2026)</td></tr>
+      <tr><th data-l="Sistema">Reels e explicativos</th><td data-l="O que faz">roteiro, avatar e montagem</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">Escolha Estúdio, API pré-paga ou créditos da assinatura do HeyGen.</td></tr>
       <tr><th data-l="Sistema">Vídeo refeito</th><td data-l="O que faz">parte de um vídeo de referência</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">o YouTube barra o download a partir do servidor</td></tr>
       <tr><th data-l="Sistema">Clima</th><td data-l="O que faz">vídeo diário do tempo</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">testado até o download: o YouTube barrou</td></tr>
       <tr><th data-l="Sistema">Radar viral</th><td data-l="O que faz">5 nichos, um vídeo por dia</td><td data-l="Pelo Codex?">sim</td><td data-l="Estado hoje">a fila de publicação ainda está no outro computador</td></tr>
@@ -596,8 +596,8 @@
     </div>
     <div class="bloco">
       <h3>Logins que só você faz</h3>
-      <p>No servidor, o avatar não usa mais o navegador do estúdio: ele sai pela API do HeyGen. Essa API pode ser paga de dois jeitos: com saldo pré-pago, ou com os créditos da sua assinatura, ligados por um login feito uma vez (também sem navegador no servidor). Falta você escolher um dos dois.</p>
-      <p class="medido">A caixa não guarda senha: os logins ficam no servidor, fora dela.</p>
+      <p>O Estúdio precisa de um navegador logado. A API pré-paga usa uma chave. Para gastar os créditos da assinatura, entre na CLI do HeyGen com um código no seu navegador.</p>
+      <p class="medido">Cada caixa guarda seu login em um espaço privado no servidor.</p>
     </div>
   </div>
   <p class="analogia"><b>Como no dia a dia:</b> numa mudança, a geladeira grande não passa pela porta do apartamento novo. Ou ela fica na casa antiga, ou você compra uma menor, ou paga alguém para içar pela janela.</p>
@@ -667,12 +667,18 @@
   <p class="sub">Um vídeo de 10 minutos sai por menos de 1 centavo de dólar. Preços conferidos em 02/12/2026 nas páginas oficiais do <a href="https://groq.com/pricing" target="_blank" rel="noopener">Groq</a> e do <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Gemini</a>; podem mudar.</p>
   <div class="duas">
     <div class="bloco">
-      <h3>Avatar: pela API do HeyGen</h3>
-      <p class="mut">No servidor, o avatar não passa pelo estúdio do navegador: é pedido direto à API do HeyGen (o acesso por programa, sem abrir o site), no Avatar III: cerca de US$ 1 por minuto pela nossa conta, tirado de um saldo pré-pago separado da assinatura. A outra rota, também sem navegador, usa os créditos da assinatura com um login uma vez.</p>
+      <h3>Três formas de gerar com HeyGen</h3>
+      <ul>
+        <li>Estúdio: usa o avatar e a voz salvos no seu modelo de vídeo, com o navegador logado.</li>
+        <li>API pré-paga: usa uma chave e desconta da carteira da API.</li>
+        <li>Assinatura: a CLI, ferramenta do HeyGen no terminal, usa os créditos do plano com login OAuth. O mesmo login acompanha e baixa o vídeo.</li>
+      </ul>
     </div>
     <div class="bloco">
-      <h3>Como está hoje (03/12/2026)</h3>
-      <p class="mut">Decidido: API, Avatar III. Mas o saldo pré-pago da API está zerado e o login da assinatura ainda não foi feito no servidor, então o avatar ainda não sai lá. Enquanto isso, o vídeo sai com uma imagem no lugar do rosto e uma das vozes abaixo. O download do YouTube segue barrado no servidor.</p>
+      <h3>Escolha o avatar e a voz</h3>
+      <p class="mut">No HeyGen, escolha um avatar e uma voz da biblioteca ou crie seu Digital Twin gravando seu consentimento. Ouça a voz antes de gerar. Você pode usar sua própria voz clonada ou uma voz pronta.</p>
+      <p class="mut">Para buscar os IDs do avatar e da voz ou consultar um vídeo já gerado, use uma chave de leitura em Developers → API keys. Consultar esses dados e baixar um arquivo pronto não dispara nova geração.</p>
+      <p><a href="https://github.com/inematds/inemaccbot/blob/master/deploy/docker/README.md#heygen-estúdio-api-ou-assinatura">Veja como criar a chave, copiar os IDs e ativar cada opção no README.</a></p>
     </div>
   </div>
 </div></section>

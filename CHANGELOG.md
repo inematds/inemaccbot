@@ -8,6 +8,13 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.37.13 — 06/12/2026
+
+- Três rotas de avatar no Docker: Estúdio, API pré-paga e assinatura por OAuth.
+- CLI oficial na imagem e login em volume próprio. A rota de assinatura gera,
+  consulta e baixa sem usar uma chave pré-paga.
+- README e guia PT/EN/ES explicam avatar, voz, permissões e consultas de leitura.
+
 ## 0.36.13 — 06/12/2026
 
 - Instalação via clone na VPS. O preparador separa caixa nova de atualização e

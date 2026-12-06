@@ -10,7 +10,7 @@
 // dispensou reescrever a fase `baixar`.
 import { describe, expect, it } from 'vitest';
 
-import { clienteViaCli } from './heygen-cli.js';
+import { clienteAssinaturaHeygen, clienteViaCli } from './heygen-cli.js';
 import type { ClienteHeygen } from './heygen.js';
 
 function base(over: Partial<ClienteHeygen> = {}): ClienteHeygen {
@@ -48,6 +48,32 @@ const pedido = {
   titulo: 'C15-jovens-alc-v1', texto: 'fala', avatarId: 'av', voiceId: 'vo',
   engine: 'avatar_iii', chave: 'gerar-C15-jovens-alc-v1',
 };
+
+describe('clienteAssinaturaHeygen', () => {
+  it('recusa uma credencial de API salva antes de gerar', async () => {
+    const c = cli({ auth: JSON.stringify({ credential: { type: 'api_key' } }) });
+    await expect(clienteAssinaturaHeygen(base(), c.rodar).gerar(pedido)).rejects.toThrow(/exige login OAuth/);
+    expect(c.chamadas).toEqual([['auth', 'status']]);
+  });
+
+  it('busca por título exato com paginação e devolve o link obtido pelo OAuth', async () => {
+    const chamadas: string[][] = [];
+    const cliente = clienteAssinaturaHeygen(base(), async (args) => {
+      chamadas.push(args);
+      if (args[0] === 'auth') return JSON.stringify({ credential: { type: 'oauth' } });
+      if (args[1] === 'get') return JSON.stringify({ data: { video_url: 'https://exemplo.invalid/video.mp4' } });
+      return JSON.stringify(args.includes('--token')
+        ? { data: [{ id: 'v1', title: pedido.titulo, status: 'completed' }] }
+        : { data: [{ id: 'v0', title: pedido.titulo + '-outro', status: 'completed' }], next_token: 'p2' });
+    });
+    await expect(cliente.porTitulo([pedido.titulo])).resolves.toEqual(
+      new Map([[pedido.titulo, { videoId: 'v1', status: 'completed' }]]),
+    );
+    await expect(cliente.urlDe('v1')).resolves.toBe('https://exemplo.invalid/video.mp4');
+    expect(chamadas.filter((args) => args[0] === 'video').map((args) => args[1]))
+      .toEqual(['list', 'list', 'get']);
+  });
+});
 
 describe('clienteViaCli', () => {
   it('gera pela CLI e devolve o video_id', async () => {

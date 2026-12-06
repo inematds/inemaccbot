@@ -42,11 +42,11 @@ services:
       # Um Chrome só para o perfil do HeyGen (bot usa Playwright 1.57, rtex 1.64): Chrome velho
       # abrindo perfil que o novo já abriu cai com SIGTRAP (ver scripts/heygen-perfil.mjs).
       HEYGEN_CHROME: /home/nmaldaner/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
-      # Avatar na VPS = API do HeyGen, Avatar III (Nei, 02/12/2026). O heygen-api.mjs entra por cima
-      # dos dois estúdios (volumes abaixo). HEYGEN_VIA: api (saldo pré-pago) | creditos (CLI OAuth).
+      # O wrapper escolhe entre o Estúdio, a API pré-paga e a assinatura OAuth.
       # Avatar e voz: HEYGEN_AVATAR_ID / HEYGEN_VOICE_ID no .env desta pasta.
       HEYGEN_VIA: ${HEYGEN_VIA:-api}
-      HEYGEN_ENGINE: avatar_iii
+      HEYGEN_CONFIG_DIR: /home/nmaldaner/.heygen
+      HEYGEN_ENGINE: ${HEYGEN_ENGINE:-avatar_iii}
       HEYGEN_AVATAR_ID: ${HEYGEN_AVATAR_ID:-}
       HEYGEN_VOICE_ID: ${HEYGEN_VOICE_ID:-}
       # Voz sem GPU (inema-voz): ordem de tentativa e vozes fixas das reservas.
@@ -92,13 +92,17 @@ services:
       - "${INEMA_HOME_HOST:-/home/nmaldaner}/.claude/skills:/home/nmaldaner/.claude/skills:ro"
       # Perfil do Chromium do estúdio HeyGen (login do Nei).
       - "${INEMA_HOME_HOST:-/home/nmaldaner}/.cache/inemaccbot:/home/nmaldaner/.cache/inemaccbot"
+      - heygen_oauth:/home/nmaldaner/.heygen
       # Avatar pela API: o mesmo arquivo por cima dos dois estúdios (os repos não mudam).
       - ./heygen-api.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.mjs:ro
       - ./heygen-api.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.mjs:ro
-      # Download: id do modo imagem sai da pasta local; os outros seguem para o original do repo.
+      - "${INEMA_PROJETOS_HOST:-../../..}/explicavideos/engine/heygen-studio.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-studio.original-vps.mjs:ro"
+      - "${INEMA_PROJETOS_HOST:-../../..}/rtex/heygen/heygen-studio.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.original-vps.mjs:ro"
+      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-creditos.mjs:ro
+      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-creditos.mjs:ro
+      # Download local, por OAuth ou por consulta da API conforme a rota.
       - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:ro
       - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-estudio-baixar.mjs:ro
-      - "${INEMA_PROJETOS_HOST:-../../..}/explicavideos/engine/heygen-estudio-baixar.mjs:/opt/inema/heygen-estudio-baixar.orig.mjs:ro"
       # Estado do container (travas, ia.yaml convertidos, cota) sobrevive a rebuild.
       - estado:/home/nmaldaner/.local/state
     logging:
@@ -109,3 +113,4 @@ services:
 
 volumes:
   estado:
+  heygen_oauth:

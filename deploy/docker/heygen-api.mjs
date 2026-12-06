@@ -1,4 +1,4 @@
-// heygen-api.mjs — o `heygen-studio.mjs` da VPS: cria o avatar pela API do HeyGen, sem navegador.
+// heygen-api.mjs — adapta o `heygen-studio.mjs` para as três rotas da VPS.
 //
 // Decisão do Nei (02/12/2026): na VPS6 o avatar sai "só por api usando o avatar tipo III".
 // Este arquivo entra no container por bind-mount POR CIMA dos dois estúdios:
@@ -8,9 +8,10 @@
 // saída que os chamadores leem:
 //   node heygen-studio.mjs --titulo <t> --fala-arquivo <arq> [--perfil <dir>] [--template <t>] [--seco]
 //   → imprime `create-v4/<id32>` (o id) e, na última linha, `RESULT: <titulo>`; erro = `ERRO: <motivo>`, saída 3.
-// O download continua no heygen-estudio-baixar.mjs (GET /v3/videos/<id>, já é API).
+// O downloader da VPS usa a mesma rota escolhida para a geração.
 //
 // Rota (HEYGEN_VIA):
+//   estudio  navegador com perfil logado e template preparado.
 //   api       (padrão) POST /v3/videos com a HEYGEN_API_KEY — debita o saldo pré-pago da API.
 //   creditos  `heygen video create` pela CLI com login OAuth — debita os créditos da assinatura.
 // Avatar e voz: HEYGEN_AVATAR_ID / HEYGEN_VOICE_ID (no env do Docker). Engine: HEYGEN_ENGINE, padrão
@@ -18,7 +19,10 @@
 // --template é aceito e ignorado (o look vem do HEYGEN_AVATAR_ID); --perfil idem.
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { chaveHeygen, exigirOAuth, heygenCli } from './heygen-creditos.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const sair = (m) => { console.error(`ERRO: ${m}`); process.exit(3); };
@@ -33,7 +37,18 @@ if (FALA.length > 4500) sair('bloco excede o teto local de 4500 caracteres');
 
 const VIA = (process.env.HEYGEN_VIA || 'api').trim();
 if (VIA === 'desativado') sair('avatar e imagem com voz desativados no Docker. Confira HEYGEN_VIA no .env');
-if (!['api', 'creditos', 'imagem'].includes(VIA)) sair('HEYGEN_VIA inválido. Use desativado, api, creditos ou imagem');
+if (!['estudio', 'api', 'creditos', 'imagem'].includes(VIA)) {
+  sair('HEYGEN_VIA inválido. Use desativado, estudio, api, creditos ou imagem');
+}
+if (VIA === 'estudio') {
+  const args = process.argv.slice(2);
+  if (!args.includes('--perfil')) {
+    args.push('--perfil', process.env.HEYGEN_PERFIL_CHROME || `${homedir()}/.cache/inemaccbot/perfil-heygen`);
+  }
+  const original = fileURLToPath(new URL('./heygen-studio.original-vps.mjs', import.meta.url));
+  const r = spawnSync(process.execPath, [original, ...args], { stdio: 'inherit' });
+  process.exit(r.status ?? 3);
+}
 
 // HEYGEN_VIA=imagem (Nei, 03/12/2026: "em vez do heygen coloca uma imagem"): NADA vai ao HeyGen. A fala vira voz pelo
 // inema-voz (motor em AVATAR_IMAGEM_VOZ, sem cair em outro), por cima de uma imagem parada (AVATAR_IMAGEM, padrão o
@@ -80,32 +95,19 @@ const passo = (m) => console.log(`${new Date().toISOString().slice(11, 19)} ${m}
 passo(`HeyGen por ${VIA === 'creditos' ? 'CLI (créditos da assinatura)' : 'API (saldo pré-pago)'}: "${TITULO}", ${FALA.length} caracteres, ${ENGINE}`);
 if (SECO) { console.log(`SECO: ${JSON.stringify({ ...corpo, script: `${FALA.slice(0, 80)}…` })}`); console.log(`RESULT: ${TITULO}`); process.exit(0); }
 
-function chaveApi() {
-  for (const f of [process.env.HEYGEN_ENV_PATH, `${homedir()}/projetos/openpcbotv2/.env`, `${homedir()}/projetos/wifi/.env`].filter(Boolean)) {
-    try {
-      for (const l of readFileSync(f, 'utf8').split('\n')) {
-        const m = l.match(/^\s*HEYGEN_API_KEY\s*=\s*(.+?)\s*$/);
-        if (m) return m[1].replace(/^['"]|['"]$/g, '');
-      }
-    } catch {}
-  }
-  sair('HEYGEN_API_KEY não encontrada');
-}
-
 let id;
 if (VIA === 'creditos') {
-  // A chave de API no ambiente vence o login OAuth na CLI: tirar, senão cobraria do saldo da API.
-  const { HEYGEN_API_KEY: _, ...env } = process.env;
-  let saida;
   try {
-    saida = execFileSync(process.env.HEYGEN_CLI || 'heygen', ['video', 'create', '-d', JSON.stringify(corpo)],
-      { env: { ...env, HEYGEN_NONINTERACTIVE: '1' }, encoding: 'utf8', timeout: 300_000 });
-  } catch (e) { sair(`heygen cli: ${String(e.stderr || e.stdout || e.message).slice(0, 300)}`); }
-  const d = JSON.parse(saida || '{}');
-  id = d.data?.video_id ?? d.data?.id;
-  if (!id) sair(`heygen cli sem video_id: ${saida.slice(0, 200)}`);
+    exigirOAuth();
+    // O mesmo pedido reutiliza a chave em uma retentativa da fila.
+    const chave = createHash('sha256').update(JSON.stringify(corpo)).digest('hex');
+    const d = heygenCli(['video', 'create', '--idempotency-key', chave, '-d', JSON.stringify(corpo)], 300_000);
+    id = d.data?.video_id ?? d.data?.id;
+  } catch (erro) { sair(erro.message); }
+  if (!id) sair('heygen cli sem video_id');
 } else {
-  const chave = chaveApi();
+  let chave;
+  try { chave = chaveHeygen(); } catch (erro) { sair(erro.message); }
   // saldo antes: sem saldo a API devolve 400 genérico; aqui o motivo fica claro
   try {
     const r = await fetch('https://api.heygen.com/v3/users/me', { headers: { 'X-Api-Key': chave }, signal: AbortSignal.timeout(30_000) });

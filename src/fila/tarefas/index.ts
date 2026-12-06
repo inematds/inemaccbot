@@ -6,7 +6,7 @@ import type { Tarefa } from '../worker.js';
 import { criarHttpGet } from './http.js';
 import { criarFfmpegThumb } from './ffmpeg.js';
 import { criarClienteHeygen, criarHeygenBaixar, criarHeygenGerar, lerChaveHeygen } from './heygen.js';
-import { clienteViaCli, rodarCliReal } from './heygen-cli.js';
+import { clienteAssinaturaHeygen, clienteViaCli, rodarCliReal } from './heygen-cli.js';
 import { criarReelMontar, disparoReal } from './reel.js';
 import { criarHeygenEstudio } from './heygen-estudio.js';
 import { criarCliRodar } from './cli.js';
@@ -41,21 +41,29 @@ export function criarTarefas(opts: {
   projetosDir?: string;
 }): Record<string, Tarefa> {
   const cliente = criarClienteHeygen(
-    () => lerChaveHeygen(opts.heygenEnvPath ?? '', (p) => readFileSync(p, 'utf8')),
+    () => process.env.HEYGEN_API_KEY?.trim()
+      || lerChaveHeygen(opts.heygenEnvPath ?? '', (p) => readFileSync(p, 'utf8')),
   );
+  const rodarHeygen = rodarCliReal(opts.heygenCli ?? 'heygen');
+  const assinatura = process.env.HEYGEN_VIA === 'creditos';
+  const clienteCreditos = assinatura
+    ? clienteAssinaturaHeygen(cliente, rodarHeygen)
+    : clienteViaCli(cliente, rodarHeygen);
   return {
     'http.get': criarHttpGet(),
     'ffmpeg.thumb': criarFfmpegThumb('ffmpeg', opts.raizMidia),
     // A chave é lida a cada chamada, não no boot: trocar o `.env` passa a valer
     // sem reiniciar, e a chave nunca fica pendurada em memória de propósito.
-    'heygen.baixar': comHeygenAtivo(criarHeygenBaixar(cliente)),
+    'heygen.baixar': comHeygenAtivo(criarHeygenBaixar(assinatura ? clienteCreditos : cliente)),
     // Só é alcançada por um fluxo criado com `| api` — a fase `gerar` não
     // existe na definição congelada de um fluxo normal.
-    'heygen.gerar': comHeygenAtivo(criarHeygenGerar(cliente)),
+    'heygen.gerar': comHeygenAtivo(assinatura ? async () => {
+      throw new Error('HeyGen: esta caixa usa a assinatura. Escolha | creditos em vez de | api.');
+    } : criarHeygenGerar(cliente)),
     // Mesma tarefa, outra AUTENTICAÇÃO: a CLI autentica como a conta web e
     // debita da assinatura em vez da carteira em dólar.
     'heygen.gerar-creditos': comHeygenAtivo(criarHeygenGerar(
-      clienteViaCli(cliente, rodarCliReal(opts.heygenCli ?? 'heygen')),
+      clienteCreditos, 'creditos',
     )),
     // A fase de reel SEM agente. O contrato com `render.ts` é o mesmo do
     // caminho de agente (`.pid`/`.log`/`.err`); o que sai é o modelo.
@@ -67,7 +75,9 @@ export function criarTarefas(opts: {
     // com linha de comando, e é o que impede o próximo de nascer com um prompt
     // explicando a um modelo como rodar o próprio script.
     'cli.rodar': criarCliRodar(),
-    'heygen.estudio': comHeygenAtivo(criarHeygenEstudio(cliente, {
+    'heygen.estudio': comHeygenAtivo(assinatura ? async () => {
+      throw new Error('HeyGen: esta caixa usa a assinatura. Escolha | creditos para gerar.');
+    } : criarHeygenEstudio(cliente, {
       perfil: opts.heygenPerfilChrome ?? '',
       script: opts.heygenEstudioScript ?? 'scripts/heygen-estudio.mjs',
     })),

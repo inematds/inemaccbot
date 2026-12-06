@@ -75,7 +75,17 @@ docker exec "$container" sh -c '
         case "$valor" in 0) texto=desligado;; 1) texto=ligado;; *) texto=indefinido;; esac
         printf "%s: %s\n" "$nome" "$texto"
     done
-    case "${HEYGEN_VIA:-}" in api|creditos|imagem|desativado) printf "Avatar: %s\n" "$HEYGEN_VIA";; *) echo "Avatar: configuração indefinida";; esac
+    case "${HEYGEN_VIA:-}" in estudio|api|creditos|imagem|desativado) printf "Avatar: %s\n" "$HEYGEN_VIA";; *) echo "Avatar: configuração indefinida";; esac
+    if command -v heygen >/dev/null; then
+        printf "CLI HeyGen: %s\n" "$(heygen --version)"
+        python3 -c "import json, os, pathlib
+p = pathlib.Path(os.environ.get(\"HEYGEN_CONFIG_DIR\") or pathlib.Path.home() / \".heygen\") / \"credentials\"
+try:
+    oauth = bool(json.loads(p.read_text()).get(\"oauth\"))
+except (OSError, ValueError, AttributeError):
+    oauth = False
+print(\"Login OAuth do HeyGen: \" + (\"arquivo presente\" if oauth else \"pendente\"))"
+    fi
     if [ -n "${MOTORES_TIMERS:-}" ]; then echo "Horários: há grupos habilitados"; else echo "Horários: desligados"; fi
     codex login status >/dev/null 2>&1 && echo "Codex: login presente" || echo "Codex: login pendente"
     python3 -c "import importlib.util as u; print(\"Edge TTS: \" + (\"presente\" if u.find_spec(\"edge_tts\") else \"ausente\"))"

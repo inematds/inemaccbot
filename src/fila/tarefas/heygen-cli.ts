@@ -12,7 +12,7 @@
 // `urlDe` e `baixar` continuam sendo os da API, e a fase `baixar` não muda.
 import { execFile } from 'node:child_process';
 
-import type { ClienteHeygen, PedidoDeGeracao } from './heygen.js';
+import { MAX_PAGINAS_VIDEO_LIST, type ClienteHeygen, type PedidoDeGeracao, type VideoHeygen } from './heygen.js';
 
 /** Roda a CLI e devolve a saída (JSON). Injetável para o teste não tocar disco. */
 export type RodarCli = (args: string[], sinal?: AbortSignal) => Promise<string>;
@@ -31,7 +31,8 @@ export function rodarCliReal(binario: string): RodarCli {
     const { HEYGEN_API_KEY: _, ...ambiente } = process.env;
     execFile(
       binario, args,
-      { env: { ...ambiente, HEYGEN_NONINTERACTIVE: '1' }, signal: sinal, maxBuffer: 8 * 1024 * 1024 },
+      { env: { ...ambiente, HEYGEN_NONINTERACTIVE: '1', HEYGEN_OUTPUT: 'json', HEYGEN_NO_ANALYTICS: '1' },
+        signal: sinal, maxBuffer: 8 * 1024 * 1024 },
       (erro, saida, saidaErro) => {
         if (erro) {
           // A saída da CLI entra no erro: "sem sessão", "rate limited" e "avatar
@@ -68,7 +69,7 @@ export function clienteViaCli(base: ClienteHeygen, rodar: RodarCli): ClienteHeyg
         aspect_ratio: '16:9',
         output_format: 'mp4',
       });
-      const saida = await rodar(['video', 'create', '-d', corpo], sinal);
+      const saida = await rodar(['video', 'create', '--idempotency-key', pedido.chave, '-d', corpo], sinal);
       const dados = JSON.parse(saida || '{}') as { data?: { video_id?: string; id?: string } };
       const id = dados.data?.video_id ?? dados.data?.id;
       if (!id) throw new Error(`heygen cli: resposta sem video_id: ${saida.slice(0, 200)}`);
@@ -97,6 +98,49 @@ export function clienteViaCli(base: ClienteHeygen, rodar: RodarCli): ClienteHeyg
       } catch {
         return null;
       }
+    },
+  };
+}
+
+/** Modo creditos do Docker: a busca e a consulta também passam pelo OAuth. */
+export function clienteAssinaturaHeygen(base: ClienteHeygen, rodar: RodarCli): ClienteHeygen {
+  const rodarOAuth: RodarCli = async (args, sinal) => {
+    const status = await rodar(['auth', 'status'], sinal);
+    const dados = JSON.parse(status) as { credential?: { type?: string } };
+    if (dados.credential?.type !== 'oauth') {
+      throw new Error('HeyGen: o modo creditos exige login OAuth. Use heygen auth login --device.');
+    }
+    return args[0] === 'auth' ? status : rodar(args, sinal);
+  };
+  return {
+    ...clienteViaCli(base, rodarOAuth),
+    async porTitulo(titulos, sinal) {
+      const achados = new Map<string, VideoHeygen>();
+      for (const titulo of new Set(titulos)) {
+        let token: string | undefined;
+        for (let pagina = 0; pagina < MAX_PAGINAS_VIDEO_LIST; pagina++) {
+          const args = ['video', 'list', '--title', titulo, '--limit', '100'];
+          if (token) args.push('--token', token);
+          const dados = JSON.parse(await rodarOAuth(args, sinal)) as {
+            data?: { id: string; title: string; status: string }[];
+            next_token?: string;
+          };
+          const video = dados.data?.find((item) => item.title === titulo);
+          if (video) {
+            achados.set(titulo, { videoId: video.id, status: video.status });
+            break;
+          }
+          if (!dados.next_token || dados.next_token === token) break;
+          token = dados.next_token;
+        }
+      }
+      return achados;
+    },
+    async urlDe(id, sinal) {
+      const dados = JSON.parse(await rodarOAuth(['video', 'get', id], sinal)) as {
+        data?: { captioned_video_url?: string; video_url?: string };
+      };
+      return dados.data?.captioned_video_url || dados.data?.video_url || null;
     },
   };
 }
