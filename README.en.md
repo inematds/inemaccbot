@@ -12,7 +12,7 @@ INEMACCBOT is the successor to `inemaccvbot`.
 
 Complete guide (landing page + step-by-step instructions): **https://inematds.github.io/inemaccbot/guia/en/**
 
-Factory in a box (the bot and the video robots on a rented server, in Docker, Codex only): **https://inematds.github.io/inemaccbot/guia/docker/en/**
+Factory in a box (the bot and the video robots on a rented server, in Docker, Codex only): **https://inematds.github.io/inemaccbot-vps/guia/en/** ([inemaccbot-vps](https://github.com/inematds/inemaccbot-vps))
 
 Architecture map (diagrams of the bot, `promoavatar`, and `promoavatar3`, the configuration files, and where to change each thing): **https://inematds.github.io/inemaccbot/guia/en/arquitetura.html**
 

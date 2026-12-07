@@ -1,3 +1,7 @@
+> ⚠️ **Mudou para o repo [`inemaccbot-vps`](https://github.com/inematds/inemaccbot-vps)** (07/12/2026). Esta pasta fica como estava até essa data, para as caixas
+> que ainda sobem daqui, e **não recebe mais mudanças**: o pacote novo traz os substitutos do inemavox para o
+> refazvideo e o explicavideo pela 7871. Para migrar, veja "Mudar uma caixa da pasta antiga" no README de lá.
+
 # inema-motores — inemaccbot + motores de vídeo num Docker na VPS6, tudo pelo Codex
 
 Pedido do Nei (02/12/2026): rodar o **inemaccbot** com **promoavatar**, **explicavideos**,
@@ -133,6 +137,12 @@ docker compose exec -T motores sh -c '
   mkdir -p "$destino"
   cp -n /opt/kokoro/kokoro-v1.0.onnx /opt/kokoro/voices-v1.0.bin "$destino/"'
 ```
+
+## Recurso planejado
+
+- **Painel no estilo Jarvis:** opção do Docker com login próprio e dados da instalação local.
+  A primeira versão seria de consulta, com serviços, fila, trabalhos e erros. Avaliar o
+  OpenPCBot v3 como opção separada para quem também quiser um assistente.
 
 ## HeyGen: Estúdio, API ou assinatura
 
