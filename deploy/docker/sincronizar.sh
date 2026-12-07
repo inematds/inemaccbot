@@ -20,7 +20,7 @@ SSH="ssh -i $CHAVE -o ConnectTimeout=15"
 
 SECO="--dry-run"; [ "${1:-}" = "--aplicar" ] && SECO=""
 
-REPOS=(inemaccbot promoavatar explicavideos refazvideo rtex radar-viral eventosextremospub
+REPOS=(inemaccbot promoavatar explicavideos refazvideo rtex r7ex radar-viral eventosextremospub
        finviral saudeviral advviral futviral contaviral inema-design yt-pubx yt-pub-x3)
 
 COMUM=(--exclude=node_modules/ --exclude=.git/config --exclude=__pycache__/ --exclude='*.pyc'
@@ -39,7 +39,7 @@ for r in "${REPOS[@]}"; do
     inemaccbot) extra=(--exclude=/state/ --exclude=/.env --exclude='/.env.*' --exclude='/inemaccbot.db*'
                        --exclude=/dist/ --exclude=/backups/ --exclude=/deploy/docker/.env) ;;
     explicavideos) extra=(--exclude=/videos/ --exclude=/textos/) ;;
-    rtex) extra=(--exclude=/producao/saida/) ;;
+    rtex|r7ex) extra=(--exclude=/producao/saida/ --exclude=/producao/estado.json --exclude=/fila/fila.json) ;;
     # x3 da VPS = só o código (Nei, 04/12/2026). Fila, banco, canais e logins são da spark: copiar
     # faria dois hubs publicarem nos mesmos canais. A VPS nasce sem canal e em simulação.
     yt-pub-x3) extra=(--exclude=/data/ --exclude=/entrada/ --include=/canais/_exemplo.yaml

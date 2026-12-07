@@ -6,7 +6,8 @@
 #   MOTORES_TIMERS=            (vazio, padrão) → nada roda. A spark segue dona.
 #   MOTORES_TIMERS=clima,radar → só esses grupos.
 #   MOTORES_TIMERS=todos       → tudo.
-# Grupos: clima (eventosextremospub), radar (radar-viral + os 5 nichos).
+# Grupos: clima (eventosextremospub), radar (radar-viral + os 5 nichos),
+#         producao (rtex-producao e r7ex-producao: sem ele, /rtex e /r7ex param na fase producao).
 # Cada nome roda uma vez por vez (flock): rodada que ainda não acabou não ganha gêmea.
 set -uo pipefail
 grupo="$1"; nome="$2"; shift 2

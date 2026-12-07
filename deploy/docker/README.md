@@ -2,7 +2,8 @@
 
 Pedido do Nei (02/12/2026): rodar o **inemaccbot** com **promoavatar**, **explicavideos**,
 **refazvideo**, **rtex**, **radar-viral** e **eventosextremos** num Docker numa VPS, **usando o
-Codex para tudo**.
+Codex para tudo**. Em 07/12/2026 entrou o **r7ex**, e o padrão da caixa passou a ser **avatar pelos
+créditos da assinatura HeyGen** e **imagens pelo Codex `image_gen`**.
 
 📖 Guia para leigos ("Fábrica numa caixa", PT/EN/ES): https://inematds.github.io/inemaccbot/guia/docker/
 
@@ -84,7 +85,9 @@ a porta local da caixa escolhida.
 | Peça | Como entra | Pelo Codex como |
 |---|---|---|
 | inemaccbot | processo principal (`node dist/index.js`) | `MOTOR_PADRAO=codex` (runner `codex exec`) |
-| promoavatar, rtex, explicavideo | fluxos do bot (`/promoavatar`, `/rtex`, `/explicavideo`) | fases de agente pelo motor do bot; `rtex/producao/ia.yaml` convertido; críticos do explicavideos com `CRITICO_MOTOR=codex` |
+| promoavatar, rtex, r7ex, explicavideo | fluxos do bot (`/promoavatar`, `/rtex`, `/r7ex`, `/explicavideo`) | fases de agente pelo motor do bot; `rtex/producao/ia.yaml` e `r7ex/producao/ia.yaml` convertidos; críticos do explicavideos com `CRITICO_MOTOR=codex` |
+| produção do rtex e do r7ex | timers `rtex-producao` e `r7ex-producao` (grupo `producao`, a cada 5 min) | sem esse grupo em `MOTORES_TIMERS`, o `/rtex` e o `/r7ex` param na fase `producao`. A produção termina em `na_fila`; a fila do canal não roda no container |
+| imagens | `gen-imagem.py` do promoavatar e da skill `reel-edita-inema` trocado por `gen-imagem-codex.py` (bind-mount) | Codex `image_gen` (assinatura); explicavideos, rtex e r7ex já usam o Codex |
 | refazvideo | skill nova do bot (`/refazvideo … \| avatar=sim`, regra proposta: precisa do OK do Nei) | agente Codex seguindo `refazvideo/AGENTS.md`; sem `avatar=sim` para no portão do HeyGen |
 | eventosextremos | timers `clima*` (supercronic) | `eventosextremospub/auto/ia.yaml` convertido |
 | radar-viral | timer `radar-viral` + os 5 nichos (fin, fut, conta, saúde, adv) | `*/auto/ia.yaml` convertidos |
@@ -105,8 +108,9 @@ bot a partir de `env.bot.exemplo`. Ajuste os caminhos e a lista de chats. Preser
 existentes em atualizações. Para uma VPS de 2 GB e 1 CPU, use, por exemplo, `MOTORES_MEMORIA=1400m`,
 `MOTORES_CPUS=1.0` e `MOTORES_SHM=256m`.
 
-O Dockerfile é o mesmo em todas as VPS. O exemplo começa com voz, avatar, Groq,
-x3, horários e publicação desligados. Depois de editar o `.env` do Docker,
+O Dockerfile é o mesmo em todas as VPS. O exemplo começa com o avatar na rota da assinatura
+(`HEYGEN_VIA=creditos`, que só gera depois do login OAuth) e com voz, Groq, x3, horários e
+publicação desligados. Depois de editar o `.env` do Docker,
 aplique com `docker compose up -d`.
 
 | Recurso | Como ativar |
@@ -138,8 +142,20 @@ docker compose exec -T motores sh -c '
 | **API pré-paga** | `api` | Envia o vídeo por chave de API e usa a carteira separada da API. Seleciona avatar e voz pelos IDs. |
 | **Assinatura** | `creditos` | A CLI oficial usa OAuth para criar, consultar e baixar. A geração usa os créditos do plano da conta que você autenticou. Seleciona avatar e voz pelos IDs. |
 
-`HEYGEN_VIA=imagem` continua sendo a opção de foto com narração sem HeyGen. O exemplo
-da caixa começa em `desativado`.
+**Padrão da caixa: `creditos`** (Nei, 07/12/2026). Vale para todos os motores com avatar, porque
+todos passam pelo mesmo substituto (`heygen-api.mjs`, montado por cima do estúdio):
+
+| Motor | Por onde o avatar passa |
+|---|---|
+| explicavideo, refazvideo, eventosextremos, finviral, saudeviral, advviral, futviral, contaviral | `explicavideos/engine/heygen-studio.mjs` |
+| rtex | `rtex/heygen/heygen-studio.mjs` |
+| r7ex | `r7ex/heygen/heygen-studio.mjs` |
+| promoavatar | tarefa `heygen.gerar-creditos` do bot: sem `\| api`, `\| estudio` ou `\| navega`, entra a de créditos (`AVATAR_ROTA_PADRAO=creditos`) |
+
+API pré-paga e Estúdio continuam como opção, trocando `HEYGEN_VIA` no `.env`.
+`HEYGEN_VIA=imagem` continua sendo a opção de foto com narração sem HeyGen, e `desativado`
+desliga o avatar. Não há rota pelo MCP do HeyGen no Docker: o MCP é usado por um agente numa
+conversa, e os motores chamam a CLI direto.
 
 ### Escolher ou criar o avatar e a voz
 
@@ -224,15 +240,16 @@ docker compose run --rm --no-deps --entrypoint env motores \
 Tem que aparecer **OAuth** e a sua conta. O login fica salvo no volume `heygen_oauth` e
 continua valendo quando o container reinicia.
 
-**4. Ligue a rota**
-No `.env` do Docker:
+**4. Confira a rota**
+A caixa já vem em `creditos`. No `.env` do Docker, preencha os IDs:
 ```dotenv
 HEYGEN_VIA=creditos
 HEYGEN_AVATAR_ID=<id do seu look>
 HEYGEN_VOICE_ID=<id da sua voz>
 HEYGEN_ENGINE=avatar_iii
 ```
-Depois rode `docker compose up -d`. No `/promoavatar`, use `| creditos`.
+Depois rode `docker compose up -d`. No `/promoavatar` o `| creditos` é opcional: sem rota pedida, a caixa
+usa a de créditos (`AVATAR_ROTA_PADRAO=creditos`).
 
 **Cuidados**
 - Se existir `HEYGEN_API_KEY` no ambiente, ela sempre vence o OAuth. Por isso o comando
@@ -260,22 +277,30 @@ Referência: [Autenticação da CLI oficial](https://github.com/heygen-com/heyge
    instalações novas e rode `docker compose up -d --build`. O entrypoint
    sobe o Xvfb `:99`, confere o login do Codex, converte os `ia.yaml`, faz `npm ci`/build x86 quando
    o código mudou, liga o supercronic e roda o bot. Sem token, fica de pé só com os timers.
-4. 🧠 **Parear**: confira `ALLOWED_CHAT_IDS` no `.env` do bot e teste `/ping` no chat autorizado.
-5. 🧠 **Ativar horários**: quando for usar uma rotina, configure seu grupo em `MOTORES_TIMERS`
-   no `.env` do Docker e aplique com `docker compose up -d`. Confira se a rotina ou o canal
+4. 🧠 **Login do HeyGen pela assinatura** (uma vez por VPS): a caixa vem em `HEYGEN_VIA=creditos`. Sem este
+   passo, todo vídeo com avatar para em "o modo creditos exige login OAuth". Num terminal interativo, na pasta
+   `deploy/docker`: `docker compose run --rm --no-deps --entrypoint env motores -u HEYGEN_API_KEY heygen auth login --device`,
+   depois o mesmo com `heygen auth status`; os IDs de avatar e voz no `.env` e `docker compose up -d`. A CLI só
+   existe dentro da imagem.
+   Passo a passo em [Entrar pela assinatura](#entrar-pela-assinatura-créditos-do-plano).
+5. 🧠 **Parear**: confira `ALLOWED_CHAT_IDS` no `.env` do bot e teste `/ping` no chat autorizado.
+6. 🧠 **Ativar horários**: quando for usar uma rotina, configure seu grupo em `MOTORES_TIMERS`
+   no `.env` do Docker e aplique com `docker compose up -d`. O `/rtex` e o `/r7ex` precisam do grupo
+   `producao`; antes de ligá-lo, confira que `rtex/producao/estado.json` e `r7ex/producao/estado.json`
+   da VPS não trazem edições de outra máquina (o `sincronizar.sh` não copia mais esses arquivos). Confira se a rotina ou o canal
    já são atendidos por outra caixa para evitar entregas duplicadas.
-6. ⚙️ **Rodar**: o bot atende os pedidos; o supercronic dispara os timers nos horários da spark
+7. ⚙️ **Rodar**: o bot atende os pedidos; o supercronic dispara os timers nos horários da spark
    (crontab no fuso America/Sao_Paulo); `inema-timer` registra em `inemaccbot/state/timers/<nome>.log`.
-7. 🧠 **Acompanhar**: `docker compose logs -f`, `state/timers/*.log`, `docker stats inema-motores`.
-8. 🧠 **Liberar o painel do yt-pub-x3** (uma vez): senha, redes e nome da máquina no `deploy/docker/.env`,
+8. 🧠 **Acompanhar**: `docker compose logs -f`, `state/timers/*.log`, `docker stats inema-motores`.
+9. 🧠 **Liberar o painel do yt-pub-x3** (uma vez): senha, redes e nome da máquina no `deploy/docker/.env`,
    pasta de logins no host, `docker compose up -d --build` e `tailscale serve --bg --tcp 8090 tcp://localhost:8090`.
    Passo a passo em [yt-pub-x3 no container](#yt-pub-x3-no-container-painel-canais-e-login).
-9. 🧠 **Abrir o painel de fora**: `http://<nome-curto-da-vps>:8090` num aparelho da mesma tailnet, usuário `x3`.
-10. 🧠 **Configurar um canal**: `canais/<canal>.yaml` + `.env` do cliente OAuth + autenticar pelo painel
+10. 🧠 **Abrir o painel de fora**: `http://<nome-curto-da-vps>:8090` num aparelho da mesma tailnet, usuário `x3`.
+11. 🧠 **Configurar um canal**: `canais/<canal>.yaml` + `.env` do cliente OAuth + autenticar pelo painel
     (o navegador é o seu; a VPS não precisa de tela) + `login testar` + `ativo: true`.
-11. 🧠 **Publicar de verdade**: `X3_PUBLICAR=1` no `deploy/docker/.env` e `docker compose up -d`. Antes disso
+12. 🧠 **Publicar de verdade**: `X3_PUBLICAR=1` no `deploy/docker/.env` e `docker compose up -d`. Antes disso
     tudo é simulação.
-12. ⚙️ **Atualizar o código do x3**: `sincronizar.sh --aplicar` na máquina de origem + `docker compose restart`
+13. ⚙️ **Atualizar o código do x3**: `sincronizar.sh --aplicar` na máquina de origem + `docker compose restart`
     na VPS. Leva só código; canais, fila e logins da VPS ficam como estão.
 
 ## yt-pub-x3 no container: painel, canais e login

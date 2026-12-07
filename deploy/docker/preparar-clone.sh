@@ -52,7 +52,7 @@ else
     [[ -f "$pasta/.env" && -f "$bot/.env" ]] || erro 'Falta configuração desta instalação. Para um clone vazio, use nova.'
 fi
 
-repos=(promoavatar explicavideos refazvideo rtex eventosextremospub finviral saudeviral
+repos=(promoavatar explicavideos refazvideo rtex r7ex eventosextremospub finviral saudeviral
        advviral futviral contaviral inema-design yt-pubx yt-pub-x3)
 for repo in "${repos[@]}"; do
     destino="$projetos/$repo"
@@ -71,7 +71,8 @@ for repo in "${repos[@]}"; do
 done
 
 for arquivo in explicavideos/engine/heygen-studio.mjs explicavideos/engine/heygen-estudio-baixar.mjs \
-               rtex/heygen/heygen-studio.mjs rtex/heygen/heygen-estudio-baixar.mjs; do
+               rtex/heygen/heygen-studio.mjs rtex/heygen/heygen-estudio-baixar.mjs \
+               r7ex/heygen/heygen-studio.mjs r7ex/heygen/heygen-estudio-baixar.mjs; do
     [[ -f "$projetos/$arquivo" ]] || erro "Falta o arquivo de motor $arquivo. Confira o clone correspondente."
 done
 python3 "$pasta/catalogos-vps.py"

@@ -29,7 +29,7 @@ fi
   echo "export CRITICO_MODELO=${CRITICO_MODELO:-gpt-6.2-sol}"
   echo "export DISPLAY=:99"
   echo "export TZ=${TZ:-America/Sao_Paulo}"
-  inema-codex-ia "$P" "$EST/ia" rtex/producao eventosextremospub/auto \
+  inema-codex-ia "$P" "$EST/ia" rtex/producao r7ex/producao eventosextremospub/auto \
     finviral/auto saudeviral/auto advviral/auto futviral/auto contaviral/auto
 } > "$EST/ambiente.sh"
 # shellcheck disable=SC1091
@@ -38,7 +38,7 @@ echo "[inema-motores] ambiente: $(grep -c '^export INEMA_IA_CONFIG' "$EST/ambien
 
 # 4. Dependências Node x86 (a spark é ARM: node_modules de lá não serve) e build
 #    do inemaccbot — só quando o lock, o Node ou o código mudou.
-for repo in "$BOT" "$P/rtex"; do
+for repo in "$BOT" "$P/rtex" "$P/r7ex"; do
   [ -f "$repo/package-lock.json" ] || continue
   marca="$(sha1sum "$repo/package-lock.json" | cut -c1-12)-$(node -v)"
   if [ ! -f "$repo/node_modules/.inema-motores" ] || [ "$(cat "$repo/node_modules/.inema-motores")" != "$marca" ]; then

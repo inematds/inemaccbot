@@ -8,6 +8,18 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.38.15 — 07/12/2026
+- Docker: avatar pelos **créditos da assinatura HeyGen** é o padrão (`HEYGEN_VIA=creditos` no compose,
+  no `env.exemplo` e no `heygen-api.mjs`/`heygen-baixar-vps.mjs`); API pré-paga e Estúdio seguem como opção.
+- Bot: `AVATAR_ROTA_PADRAO=creditos` liga a fase de créditos nos fluxos com avatar opcional (promoavatar)
+  quando o pedido não escolhe rota; sem a variável (spark) nada muda. 2 testes novos.
+- Docker: imagens pelo Codex `image_gen` (`gen-imagem-codex.py` por cima do `gen-imagem.py` do promoavatar
+  e da skill `reel-edita-inema`, que usavam o inemaimg local).
+- Docker: **r7ex** entra (clone, sincronização, `ia.yaml` em Codex, `npm ci`, HeyGen pelo mesmo substituto do rtex).
+- Docker: timers `rtex-producao` e `r7ex-producao` (grupo `producao`, desligado por padrão); o `sincronizar.sh`
+  não leva mais `producao/estado.json` nem `fila/fila.json` desses dois.
+- README e guia PT/EN/ES atualizados (7 sistemas, tabela de quem passa por onde, imagens pelo Codex).
+
 ## 0.37.15 — 06/12/2026
 - Docker/guia PT/EN/ES: o plano **Creator** também usa a assinatura pelo login OAuth da CLI
   do HeyGen (testado), não só Pro/Max.

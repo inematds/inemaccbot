@@ -44,7 +44,10 @@ services:
       HEYGEN_CHROME: /home/nmaldaner/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
       # O wrapper escolhe entre o Estúdio, a API pré-paga e a assinatura OAuth.
       # Avatar e voz: HEYGEN_AVATAR_ID / HEYGEN_VOICE_ID no .env desta pasta.
-      HEYGEN_VIA: ${HEYGEN_VIA:-api}
+      # Padrão = créditos da assinatura pela CLI OAuth (Nei, 07/12/2026); api/estudio/imagem seguem como opção.
+      HEYGEN_VIA: ${HEYGEN_VIA:-creditos}
+      # Fluxos com fase de avatar opcional (promoavatar): sem "| api/estudio/navega", entra a de créditos.
+      AVATAR_ROTA_PADRAO: ${AVATAR_ROTA_PADRAO:-creditos}
       HEYGEN_CONFIG_DIR: /home/nmaldaner/.heygen
       HEYGEN_ENGINE: ${HEYGEN_ENGINE:-avatar_iii}
       HEYGEN_AVATAR_ID: ${HEYGEN_AVATAR_ID:-}
@@ -100,6 +103,14 @@ services:
       - "${INEMA_PROJETOS_HOST:-../../..}/rtex/heygen/heygen-studio.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-studio.original-vps.mjs:ro"
       - ./heygen-creditos.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-creditos.mjs:ro
       - ./heygen-creditos.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-creditos.mjs:ro
+      # Imagens pelo Codex image_gen (Nei, 07/12/2026), no lugar do inemaimg local que a VPS não tem.
+      - ./gen-imagem-codex.py:/home/nmaldaner/projetos/promoavatar/scripts/gen-imagem.py:ro
+      - ./gen-imagem-codex.py:/home/nmaldaner/.claude/skills/reel-edita-inema/scripts/gen-imagem.py:ro
+      # r7ex: mesmo esquema do rtex (o r7ex.py procura heygen/heygen-studio.mjs e heygen-estudio-baixar.mjs).
+      - ./heygen-api.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-studio.mjs:ro
+      - "${INEMA_PROJETOS_HOST:-../../..}/r7ex/heygen/heygen-studio.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-studio.original-vps.mjs:ro"
+      - ./heygen-creditos.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-creditos.mjs:ro
+      - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/r7ex/heygen/heygen-estudio-baixar.mjs:ro
       # Download local, por OAuth ou por consulta da API conforme a rota.
       - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/explicavideos/engine/heygen-estudio-baixar.mjs:ro
       - ./heygen-baixar-vps.mjs:/home/nmaldaner/projetos/rtex/heygen/heygen-estudio-baixar.mjs:ro

@@ -35,7 +35,7 @@ const FALA = readFileSync(ARQ, 'utf8').replace(/\s+/g, ' ').trim();
 if (!FALA) sair(`${TITULO} sem texto para falar`);
 if (FALA.length > 4500) sair('bloco excede o teto local de 4500 caracteres');
 
-const VIA = (process.env.HEYGEN_VIA || 'api').trim();
+const VIA = (process.env.HEYGEN_VIA || 'creditos').trim();
 if (VIA === 'desativado') sair('avatar e imagem com voz desativados no Docker. Confira HEYGEN_VIA no .env');
 if (!['estudio', 'api', 'creditos', 'imagem'].includes(VIA)) {
   sair('HEYGEN_VIA inválido. Use desativado, estudio, api, creditos ou imagem');

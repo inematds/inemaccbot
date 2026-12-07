@@ -504,6 +504,13 @@ function interpretarArgumento(argumento: string): ArgumentoFluxo | { erro: strin
     };
   }
 
+  // Rota padrão da instalação (Docker, Nei 07/12/2026: "créditos do heygen como padrão"):
+  // sem nenhuma rota pedida, AVATAR_ROTA_PADRAO=creditos liga a fase de créditos. Sem a
+  // variável (a spark), nada muda: o fluxo segue com o avatar feito fora, como sempre.
+  if (pedidas.length === 0 && process.env.AVATAR_ROTA_PADRAO?.trim() === 'creditos') {
+    creditos = true;
+  }
+
   if (comPortao && semPortao) {
     return { erro: 'peça "| portao" OU "| sem-portao" — um liga a aprovação, o outro tira.' };
   }

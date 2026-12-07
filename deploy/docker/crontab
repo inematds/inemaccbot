@@ -36,3 +36,7 @@ P=/home/nmaldaner/projetos
 0 6 * * 1-5     inema-timer radar advviral-diario -- env RADAR_VIRAL=1 bash $P/advviral/auto/rodar.sh diario
 0 6 * * 6       inema-timer radar advviral-semanal -- env RADAR_VIRAL=1 bash $P/advviral/auto/rodar.sh semanal
 0 6 * * 0       inema-timer radar advviral-domingo -- env RADAR_VIRAL=1 bash $P/advviral/auto/rodar.sh domingo
+# Produção do rtex e do r7ex (na spark: timers rtex-producao/r7ex-producao a cada 5 min). Termina em
+# "na_fila" da fila do canal; a fila em si não roda no container (nada é publicado daqui).
+*/5 * * * *     inema-timer producao rtex-producao -- bash -c 'cd $P/rtex && exec python3 producao/producao.py'
+*/5 * * * *     inema-timer producao r7ex-producao -- bash -c 'cd $P/r7ex && exec python3 producao/producao.py'

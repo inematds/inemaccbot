@@ -26,7 +26,7 @@ if (existsSync(local)) {
   process.exit(0);
 }
 
-const via = (process.env.HEYGEN_VIA || 'api').trim();
+const via = (process.env.HEYGEN_VIA || 'creditos').trim();
 if (!['estudio', 'api', 'creditos'].includes(via)) sair(3, 'vídeo do HeyGen indisponível nesta rota.');
 
 const minutos = Number(arg('minutos') ?? 120);

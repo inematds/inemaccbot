@@ -303,6 +303,24 @@ describe('| api e | sem-portao', () => {
       expect(fasesDe(1)).not.toContain('navega-avatar');
     });
 
+    it('AVATAR_ROTA_PADRAO=creditos: sem flag, entra a de créditos', async () => {
+      process.env.AVATAR_ROTA_PADRAO = 'creditos';
+      try {
+        await manda('/brinquedo Assunto');
+        expect(fasesDe(1)).toContain('gerar-creditos');
+        expect(fasesDe(1)).not.toContain('gerar');
+      } finally { delete process.env.AVATAR_ROTA_PADRAO; }
+    });
+
+    it('AVATAR_ROTA_PADRAO=creditos não vence a rota pedida', async () => {
+      process.env.AVATAR_ROTA_PADRAO = 'creditos';
+      try {
+        await manda('/brinquedo Assunto | api');
+        expect(fasesDe(1)).toContain('gerar');
+        expect(fasesDe(1)).not.toContain('gerar-creditos');
+      } finally { delete process.env.AVATAR_ROTA_PADRAO; }
+    });
+
     it('| navega põe SÓ a fase de navegador', async () => {
       await manda('/brinquedo Assunto | navega');
       expect(fasesDe(1)).toContain('navega-avatar');
