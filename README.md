@@ -12,11 +12,11 @@ O INEMACCBOT é o sucessor do `inemaccvbot`.
 
 Guia completo (landing + passo a passo): **https://inematds.github.io/inemaccbot/guia/**
 
-Fábrica numa caixa (o bot e os robôs de vídeo num servidor alugado, em Docker, só com o Codex): **https://inematds.github.io/inemaccbot-vps/guia/** (repo próprio: [inemaccbot-vps](https://github.com/inematds/inemaccbot-vps))
+Fábrica numa caixa (o bot e os robôs de vídeo num servidor alugado, em Docker, só com o Codex): **https://inematds.github.io/inemaccbot-vps-docker/guia/** (repo próprio: [inemaccbot-vps-docker](https://github.com/inematds/inemaccbot-vps-docker))
 
-[Criar ou atualizar uma caixa por clone Git](https://github.com/inematds/inemaccbot-vps#criar-ou-atualizar-por-clone-git) · [Prompt de instalação do Docker](https://github.com/inematds/inemaccbot-vps/blob/main/PROMPT-INSTALACAO.md) · [Opções de ativação](https://github.com/inematds/inemaccbot-vps#uma-caixa-ativação-por-recurso)
+[Criar ou atualizar uma caixa por clone Git](https://github.com/inematds/inemaccbot-vps-docker#criar-ou-atualizar-por-clone-git) · [Prompt de instalação do Docker](https://github.com/inematds/inemaccbot-vps-docker/blob/main/PROMPT-INSTALACAO.md) · [Opções de ativação](https://github.com/inematds/inemaccbot-vps-docker#uma-caixa-ativação-por-recurso)
 
-[HeyGen no Docker: Estúdio, API ou assinatura](https://github.com/inematds/inemaccbot-vps#heygen-estúdio-api-ou-assinatura)
+[HeyGen no Docker: Estúdio, API ou assinatura](https://github.com/inematds/inemaccbot-vps-docker#heygen-estúdio-api-ou-assinatura)
 
 Mapa da arquitetura (diagramas do bot, do `promoavatar` e do `promoavatar3`, os arquivos de
 configuração e onde alterar cada coisa): **https://inematds.github.io/inemaccbot/guia/arquitetura.html**
@@ -49,7 +49,7 @@ scripts, e ambas têm o passo a passo manual como leitura de fundo:
   — as duas rotas, passo a passo. É o que explica o que os scripts automatizam.
 
 > 🐳 **Numa VPS, em Docker e só com o Codex** (bot + promoavatar, rtex, explicavideo, refazvideo,
-> eventosextremos, radar-viral e r7ex): repo próprio [`inemaccbot-vps`](https://github.com/inematds/inemaccbot-vps) desde 07/12/2026.
+> eventosextremos, radar-viral e r7ex): repo próprio [`inemaccbot-vps-docker`](https://github.com/inematds/inemaccbot-vps-docker) desde 07/12/2026.
 
 ## Instalação (passo a passo)
 

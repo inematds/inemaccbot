@@ -8,11 +8,14 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.39.16 — 07/12/2026
+- Caixa Docker da VPS: o repo foi renomeado para `inemaccbot-vps-docker`; README PT/EN/ES, `deploy/docker/README.md` e os avisos do `guia/docker` apontam para o endereço novo.
+
 ## 0.39.15 — 07/12/2026
-- **A caixa Docker da VPS virou repo próprio: [`inemaccbot-vps`](https://github.com/inematds/inemaccbot-vps)**
+- **A caixa Docker da VPS virou repo próprio: [`inemaccbot-vps-docker`](https://github.com/inematds/inemaccbot-vps-docker)**
   (pedido do Nei: "um inemaccbot em projeto separado para o docker"). O bot continua um só, aqui; o pacote
-  mora ao lado (`<projetos>/inemaccbot-vps`) e clona este repo. `deploy/docker` e `guia/docker` ficam como
-  estavam, com aviso de mudança, e não recebem mais mudanças. Guia novo: https://inematds.github.io/inemaccbot-vps/guia/
+  mora ao lado (`<projetos>/inemaccbot-vps-docker`) e clona este repo. `deploy/docker` e `guia/docker` ficam como
+  estavam, com aviso de mudança, e não recebem mais mudanças. Guia novo: https://inematds.github.io/inemaccbot-vps-docker/guia/
 - No pacote novo: refazvideo com os recursos dos outros motores (substitutos do `baixar_v1.py`/`transcrever_v1.py`
   do inemavox, explicavideos pela 7871 com `EXPLICA_TRANSCRITOR=residente`), `biblioteca-sons` na sincronização.
   Whisper local em CPU avaliado e descartado (memória da VPS).

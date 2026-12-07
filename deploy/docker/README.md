@@ -1,4 +1,4 @@
-> ⚠️ **Mudou para o repo [`inemaccbot-vps`](https://github.com/inematds/inemaccbot-vps)** (07/12/2026). Esta pasta fica como estava até essa data, para as caixas
+> ⚠️ **Mudou para o repo [`inemaccbot-vps-docker`](https://github.com/inematds/inemaccbot-vps-docker)** (07/12/2026). Esta pasta fica como estava até essa data, para as caixas
 > que ainda sobem daqui, e **não recebe mais mudanças**: o pacote novo traz os substitutos do inemavox para o
 > refazvideo e o explicavideo pela 7871. Para migrar, veja "Mudar uma caixa da pasta antiga" no README de lá.
 
