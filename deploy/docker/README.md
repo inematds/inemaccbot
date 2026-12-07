@@ -200,7 +200,8 @@ pré-paga da API. Quem faz o login é você, uma vez por VPS, com a sua conta. A
 no seu navegador e não passa pela VPS.
 
 **Antes de começar**
-- O README oficial da CLI diz que o login OAuth é para quem tem **plano Pro ou Max**.
+- O README oficial da CLI fala em **plano Pro ou Max**, mas o plano **Creator** também
+  funciona: testamos e o login OAuth usou os créditos da assinatura Creator.
 - A imagem do Docker já precisa estar construída com a CLI `heygen` (`docker compose build`).
 
 **1. Peça o código na VPS**

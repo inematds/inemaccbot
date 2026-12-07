@@ -8,6 +8,10 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.37.15 — 06/12/2026
+- Docker/guia PT/EN/ES: o plano **Creator** também usa a assinatura pelo login OAuth da CLI
+  do HeyGen (testado), não só Pro/Max.
+
 ## 0.37.14 — 06/12/2026
 - Docker: passo a passo do login OAuth da CLI do HeyGen (créditos da assinatura) no
   `deploy/docker/README.md` e no guia `guia/docker` em PT/EN/ES: código no terminal,
