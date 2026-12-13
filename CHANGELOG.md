@@ -8,6 +8,10 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.39.17 — 13/12/2026
+- Cópia da skill `reel-edita-inema` em `skills/`, para quem clona o repo. O comando `reel:` continua lendo
+  `~/.claude/skills/reel-edita-inema`; numa máquina nova, copie `skills/reel-edita-inema` para lá.
+
 ## 0.39.16 — 07/12/2026
 - Caixa Docker da VPS: o repo foi renomeado para `inemaccbot-vps-docker`; README PT/EN/ES, `deploy/docker/README.md` e os avisos do `guia/docker` apontam para o endereço novo.
 
