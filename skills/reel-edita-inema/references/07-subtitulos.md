@@ -3,7 +3,7 @@
 Legenda é **liga/desliga por vídeo** (`texto.subtitulos = "opcional"`). Pergunte/decida por reel; padrão: ligar quando a fala do avatar carrega a mensagem, desligar quando o visual já diz tudo.
 
 ## De onde vem o texto
-- **Modo 1 (avatar já gravado):** se houver o roteiro do HeyGen, use-o (mais exato). Senão, transcreva o áudio com Groq (`scripts/captions.py` sobre o transcript) — `01-corte-e-limpeza.md`.
+- **Modo 1 (avatar já gravado):** se houver o roteiro do HeyGen, use-o (mais exato). Senão, transcreva o áudio com `scripts/transcribe-groq.sh` (`scripts/captions.py` sobre o transcript) — `01-corte-e-limpeza.md`.
 - **Modos 2/3 (texto conhecido):** legende a partir do roteiro; não precisa transcrever.
 
 ## Estilo

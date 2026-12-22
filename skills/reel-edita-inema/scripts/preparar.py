@@ -585,7 +585,10 @@ def main() -> int:
     # index.html faltando e o convite para o agente escrever um a mao.
     if h.get("erro"):
         return 3
-    return 1 if ruim else 0
+    if man.get("variantes_erro"):
+        print(f"  AVISO: variacoes que nao sairam (o segmento fica com a imagem principal): {', '.join(man['variantes_erro'])}")
+    # transcricao que falhou tambem reprova: sem ela o reel sairia sem legenda e com tempo no chute (22/12/2026)
+    return 1 if ruim or (man.get("transcript") or {}).get("erro") else 0
 
 
 if __name__ == "__main__":

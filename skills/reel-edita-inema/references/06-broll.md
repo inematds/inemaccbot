@@ -2,7 +2,9 @@
 
 B-roll real por captura de site (firecrawl) está **desligado** neste perfil. As fontes visuais são:
 
-## 1. Imagens geradas — inemaimg (flux2-klein)
+## 1. Imagens geradas — quem o painel escolher (`INEMA_IMAGEM_*`)
+
+As regras de `--steps`, seed e `flux2-dev` abaixo só valem quando o motor é o inemaimg (flux2-klein).
 ```bash
 # imagem da FAIXA DO TOPO (a faixa é 1080x704 no stack-9x16.sh)
 python3 scripts/gen-imagem.py --prompt "PROMPT visual, estetica escura, acento ambar" \

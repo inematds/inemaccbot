@@ -12,10 +12,10 @@ Você monta um **reel 9:16** de 3 faixas (topo: headline/imagem · meio: avatar 
 
 ## Regras de ouro (leia antes de tudo)
 1. **Se cortar o áudio, o corte é BLOQUEADO e aprovado ANTES de qualquer animação** (as animações sincronizam a timestamps do corte). Renders limpos (HeyGen/explicativo) geralmente não precisam de corte forte.
-2. **Corte por SILENCEDETECT, não por timestamps de Whisper.** Whisper (Groq) só rotula/verifica/sincroniza.
+2. **Corte por SILENCEDETECT, não por timestamps de Whisper.** A transcrição só rotula/verifica/sincroniza.
 3. **Nada se entrega sem a COMPORTA DURA (`verify-cut.py` exit 0, quando houve corte) e o REVISOR PASS.**
 4. **Mídia:** imagens = `scripts/gen-imagem.py` (quem o painel escolher em `INEMA_IMAGEM_*`; hoje Codex; falhou sem reserva = para e avisa) · voz = `scripts/narra.sh` (inemavox, `rachel`) · SFX/música = inemavox/dlp. Não chamar gerador por fora do script.
-5. **API keys** (GROQ etc.) sempre em `~/projetos/openpcbotv2/.env` ou `~/projetos/wifi/.env` — carregar em runtime, nunca imprimir.
+5. **Transcrição = a escolhida no painel** (`INEMA_TRANSCRICAO_*` no `modelos.env`), sempre por `scripts/transcribe-groq.sh` (o nome é antigo). Não chamar a Groq por fora. Chaves em `~/projetos/openpcbotv2/.env` ou `~/projetos/wifi/.env` — carregar em runtime, nunca imprimir.
 6. **Cada ida ao modelo relê o contexto inteiro — então agrupe.** O custo desta
    skill não é o que ela escreve (~0,5% do total): é o contexto relido a cada
    mensagem. Duas consequências práticas: **(a)** encadeie comandos de shell
@@ -29,11 +29,11 @@ Você monta um **reel 9:16** de 3 faixas (topo: headline/imagem · meio: avatar 
 - **Descubra o modo** pelo que foi fornecido — detalhes em `references/09-modos.md`:
   - **Modo 1 COMPOR:** avatar 16:9 **+** explicativo 16:9.
   - **Modo 2 GERAR EXPLICATIVO:** só avatar → gera o explicativo do narrado via **`hyperframes`** (a skill `video-explicativo` está na reserva desde 12/11/2026: `~/projetos/skills-reserva/.claude/skills/video-explicativo/SKILL.md`) e compõe.
-  - **Modo 3 GERAR VISUAIS:** só avatar → gera imagens (inemaimg) + textos e compõe.
+  - **Modo 3 GERAR VISUAIS:** só avatar → gera imagens (`gen-imagem.py`) + textos e compõe.
   - **Modo 4 CAPA DE IMPACTO:** só avatar, mas com foco em retenção/engajamento — topo com imagem trocando por segmento + headline-choque sobreposta (cores livres), avatar com legenda palavra-a-palavra, base com hook curto, CTA no fim. Acionado quando o input mencionar **capa / impacto / viral / retenção / gancho**, ou pela flag `capa` do bot (não muda a detecção 1-3, que segue pelas peças fornecidas).
 - **Origem** das peças: caminho apontado · diretório atual · job do worker (`references/11-worker-mkivideos.md`).
 - **Workspace / saída:** `~/projetos/output/reels/<slug-do-reel>/` com `edicion/` (corte, transcripts) e `motion/` (Hyperframes). **Nunca toque no bruto.** Resolução final **1080×1920**.
-- Ao começar, verifique: `ffmpeg`, `bash ~/.claude/skills/reel-edita-inema/scripts/hf.sh --version`, `curl localhost:8000/health` (inemaimg), inemavox, `GROQ_API_KEY` (de openpcbot/.env), `/watch`.
+- Ao começar, verifique: `ffmpeg`, `bash ~/.claude/skills/reel-edita-inema/scripts/hf.sh --version`, inemavox, `/watch`.
 
 > **Por que `hf.sh` e nunca `npx hyperframes` direto.** O hyperframes existe
 > nesta máquina, no cache do npx (`~/.npm/_npx`), e roda offline. Duas coisas já
@@ -56,7 +56,7 @@ Você monta um **reel 9:16** de 3 faixas (topo: headline/imagem · meio: avatar 
 
 ## FASE 1 — (se precisar) BLOQUEAR O CORTE · `references/01-corte-e-limpeza.md`
 Só quando o avatar/explicativo tiver silêncios/erros/repetição:
-1. Transcreva o bruto word-level (Groq), reutilize.
+1. Transcreva o bruto word-level (`scripts/transcribe-groq.sh`), reutilize.
 2. `python3 scripts/islands.py --media <bruto> --transcript <word.json> --out islands.json` → revise KEEP/DROP (última tomada).
 3. `python3 scripts/cut.py --islands islands.json --out edicion/corte-final.mp4`.
 4. **COMPORTA:** re-transcreva e `python3 scripts/verify-cut.py --media edicion/corte-final.mp4 --transcript edicion/transcript-final.json` até exit 0.
@@ -121,4 +121,4 @@ Spawn de um subagente (tool `Agent`) que NÃO montou o reel: re-transcreve o ÁU
 - Beat visual ≤4s (`lint-timeline.py`). Zero repetições/silêncios no corpo. Última tomada.
 - **CTA fixo** "Saiba mais no inema.club" no fim de todo reel.
 - Que NÃO pareça feito por IA (sem pílulas "PROBLEMA/SOLUÇÃO", sem template repetido).
-- Determinismo Hyperframes: sem `Math.random()`/`Date.now()`; `repeat` finito; timelines `paused`. inemaimg com seed fixo.
+- Determinismo Hyperframes: sem `Math.random()`/`Date.now()`; `repeat` finito; timelines `paused`. Imagem: gere uma vez e reutilize o arquivo (o Codex não tem seed).

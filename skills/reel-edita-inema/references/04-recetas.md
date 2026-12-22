@@ -12,7 +12,7 @@ Cada receita: **nome · quando usar · camadas · ritmo · beat sheet exemplo.**
 
 ## R2 · Imagem-manchete
 - **Quando:** o gancho é melhor mostrado (metáfora visual, "olha isso").
-- **Camadas:** TOPO = imagem gerada (`gen-imagem.py`, flux2-klein) com um rótulo curto por cima. MEIO = avatar. BASE = explicativo.
+- **Camadas:** TOPO = imagem gerada (`gen-imagem.py`) com um rótulo curto por cima. MEIO = avatar. BASE = explicativo.
 - **Ritmo:** ágil; a imagem prende, o avatar explica.
 
 ## R3 · Explicativo-forte na base (Modo 2)

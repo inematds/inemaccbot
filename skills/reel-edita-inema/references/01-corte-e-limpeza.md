@@ -44,7 +44,7 @@ O abaixo é o detector antigo (`detect-repeats.py`) e os padrões de repetição
 ffmpeg -i bruto.mp4 -vn -ac 1 -b:a 64k -y edicion/audio.m4a
 bash ~/.claude/skills/reel-edita-inema/scripts/transcribe-groq.sh edicion/audio.m4a edicion/transcript.json
 ```
-(Groq `whisper-large-v3-turbo`, `GROQ_API_KEY` de `Empresa/.env.local`, espanhol, granularidade palavra+segmento. Se o áudio >24MB, fatiar com `ffmpeg -f segment` e concatenar.)
+(Motor e modelo do painel, `INEMA_TRANSCRICAO_*`; português; granularidade palavra+segmento. Se o áudio >24MB, fatiar com `ffmpeg -f segment` e concatenar.)
 
 ## 2. Detectar repetições, falsas partidas e tomadas dobradas
 

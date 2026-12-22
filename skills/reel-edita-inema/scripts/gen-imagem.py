@@ -131,6 +131,11 @@ def via_inemaimg(a, seed: int):
     return bytes_de(b64), f"model {j.get('model_used', a.model)}, seed {seed}"
 
 
+def dimensoes_ok(arq: Path) -> bool:
+    """PNG de verdade: arquivo vazio ou pela metade nao passa por imagem pronta."""
+    return arq.exists() and arq.stat().st_size > 1000 and dimensoes(arq.read_bytes()) > (0, 0) and arq.read_bytes()[:4] == b"\x89PNG"
+
+
 def via_codex(a):
     """Codex image_gen pela assinatura (o padrao da casa). Falhou: tenta a reserva DEFINIDA no painel; vazia, para."""
     orient = "vertical" if a.height > a.width else ("horizontal" if a.width > a.height else "quadrada")
@@ -144,7 +149,7 @@ def via_codex(a):
             erro = (r.stderr or r.stdout)[-200:].strip()
         except (subprocess.TimeoutExpired, OSError) as e:
             erro = str(e)[:200]
-        if arte.exists():
+        if dimensoes_ok(arte):
             return arte.read_bytes(), "image_gen, SEM seed"
         reserva = "" if FIXO else central("INEMA_IMAGEM_RESERVA")
         if not reserva or not RESERVA_CMD.exists():
@@ -153,7 +158,7 @@ def via_codex(a):
         print(f"codex falhou ({erro}); usando a reserva definida: {reserva}", file=sys.stderr)
         r = subprocess.run([str(RESERVA_CMD), "-o", str(arte), "--formato", "9x16" if a.height > a.width else "16x9"],
                            input=a.prompt, capture_output=True, text=True)
-        if r.returncode or not arte.exists():
+        if r.returncode or not dimensoes_ok(arte):
             print(f"ERRO: a reserva tambem falhou: {(r.stderr or r.stdout).strip()[-300:]}", file=sys.stderr)
             sys.exit(2)
         return arte.read_bytes(), f"reserva {reserva}"

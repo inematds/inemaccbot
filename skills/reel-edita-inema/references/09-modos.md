@@ -21,7 +21,7 @@ Entrada: **avatar 16:9** + **explicativo 16:9**.
 
 ## Modo 2 — GERAR O EXPLICATIVO (você dá só o avatar)
 Entrada: **avatar 16:9** (a fala/narrativa).
-1. Extrair o **texto narrado** do avatar: se você tem o roteiro original, use-o; senão transcreva (Groq) — `01-corte-e-limpeza.md`.
+1. Extrair o **texto narrado** do avatar: se você tem o roteiro original, use-o; senão transcreva (`scripts/transcribe-groq.sh`) — `01-corte-e-limpeza.md`.
 2. Gerar o **vídeo explicativo** a partir desse conteúdo **reusando as skills existentes**:
    - `video-explicativo` (PT-BR, cenas animadas) — caminho preferido para explicativo narrado; ou
    - `hyperframes` diretamente para motion mais custom.
@@ -31,7 +31,7 @@ Entrada: **avatar 16:9** (a fala/narrativa).
 ## Modo 3 — GERAR OS VISUAIS (você dá o avatar, eu crio imagens+textos)
 Entrada: **avatar 16:9**.
 1. Ler o conteúdo do avatar (roteiro/transcrição).
-2. Gerar **imagens** (`scripts/gen-imagem.py` → inemaimg/flux2-klein) e **textos/rótulos** para o topo e para a base (quando não houver explicativo em vídeo, a base pode ser um painel visual animado no Hyperframes com as imagens geradas).
+2. Gerar **imagens** (`scripts/gen-imagem.py`) e **textos/rótulos** para o topo e para a base (quando não houver explicativo em vídeo, a base pode ser um painel visual animado no Hyperframes com as imagens geradas).
 3. Compor empilhado, legenda opcional, SFX, CTA. QC + revisor.
 
 ## Modo 4 — CAPA DE IMPACTO (retenção/engajamento)
