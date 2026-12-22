@@ -3,9 +3,11 @@
 
 QUEM gera (Nei, 22/12/2026: "leva tudo para o painel"):
   1. IMG_PROVEDOR no ambiente (inemaimg, agnes ou codex): vence tudo, sem reserva;
-  2. INEMA_IMAGEM_MOTOR no modelos.env (hoje codex, pela assinatura) e, se falhar, INEMA_IMAGEM_RESERVA pelo
+  2. INEMA_IMAGEM_MOTOR__<SKILL> no modelos.env, a escolha so desta skill (INEMA_USO diz qual e; padrao reel-edita-inema);
+     vazia = segue o padrao;
+  3. INEMA_IMAGEM_MOTOR no modelos.env (hoje codex, pela assinatura) e, se falhar, INEMA_IMAGEM_RESERVA pelo
      inema-imagem. Reserva vazia = para e avisa;
-  3. sem modelos.env: inemaimg, como sempre foi.
+  4. sem modelos.env: inemaimg, como sempre foi.
 Codex e Agnes nao tem seed: re-renderizar da outra imagem (--seed e --seed-key so valem no inemaimg).
 
 Uso:
@@ -57,7 +59,8 @@ def central(nome: str) -> str:
 
 
 FIXO = os.environ.get("IMG_PROVEDOR", "").strip().lower()
-PROVEDOR = FIXO or central("INEMA_IMAGEM_MOTOR").lower() or "inemaimg"
+USO = "".join(c if c.isalnum() else "_" for c in (os.environ.get("INEMA_USO") or "reel-edita-inema").upper())
+PROVEDOR = FIXO or central(f"INEMA_IMAGEM_MOTOR__{USO}").lower() or central("INEMA_IMAGEM_MOTOR").lower() or "inemaimg"
 RESERVA_CMD = Path(os.environ.get("INEMA_IMAGEM_CMD") or Path.home() / "projetos/wifi/scripts/inema-imagem")
 
 PEDIDO_CODEX = ("Use a ferramenta de geração de imagem (image_gen) para criar UMA imagem {orient}, proporção próxima de {w}x{h}. "
