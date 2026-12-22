@@ -56,6 +56,6 @@ Passo a passo:
 ## Regras comuns a todos os modos
 - Avatar 16:9 é sempre recortado para a faixa do meio (1080×608); a fala do avatar é o **áudio mestre** do reel.
 - Voz gerada (modos 2/3, quando precisar narrar algo novo) = **inemavox** (`scripts/narra.sh`, voz `rachel`; `--nei N` se for a persona do Nei).
-- Imagens = **inemaimg** (`scripts/gen-imagem.py`). Nunca fal/agnes.
+- Imagens = `scripts/gen-imagem.py`, que segue o painel (`INEMA_IMAGEM_*`). Não chamar gerador por fora.
 - Tratamento proposto conforme o conteúdo — não aplicar molde fixo (só o esqueleto de 3 faixas é fixo).
 - **Exceção:** no Modo 4 a paleta de `estilo.md` é ponto de partida, não regra — cor é livre em nome do gatilho de atenção/retenção (ver Modo 4 acima). Os outros 3 modos seguem `estilo.md` à risca.

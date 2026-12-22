@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""gen-imagem.py — wrapper do inemaimg (flux2-klein) para a skill reel-edita-inema.
+"""gen-imagem.py — a imagem do reel, por quem estiver escolhido no painel (card exb, Recursos).
 
-Gera uma imagem via a API HTTP local do inemaimg (POST localhost:8000/generate) e
-grava o PNG. NAO usa fal (a regra do perfil e midia 100% local). Robusto ao nome do
-campo da resposta (image_base64 / image / images[0]).
+QUEM gera (Nei, 22/12/2026: "leva tudo para o painel"):
+  1. IMG_PROVEDOR no ambiente (inemaimg, agnes ou codex): vence tudo, sem reserva;
+  2. INEMA_IMAGEM_MOTOR no modelos.env (hoje codex, pela assinatura) e, se falhar, INEMA_IMAGEM_RESERVA pelo
+     inema-imagem. Reserva vazia = para e avisa;
+  3. sem modelos.env: inemaimg, como sempre foi.
+Codex e Agnes nao tem seed: re-renderizar da outra imagem (--seed e --seed-key so valem no inemaimg).
 
 Uso:
   python3 gen-imagem.py --prompt "..." --out capa.png [--model flux2-klein] [--steps 4] [--seed 7] [--host http://localhost:8000]
@@ -22,7 +25,8 @@ NAO troque para flux2-dev: ele nao sobe nesta maquina de proposito (falta
 bitsandbytes, e carregar o dev atrapalha a GPU). O erro 500
 "PackageNotFoundError: bitsandbytes" e esperado, nao e bug para consertar.
 """
-import argparse, base64, hashlib, json, os, struct, sys, time, urllib.request
+import argparse, base64, hashlib, json, os, struct, subprocess, sys, tempfile, time, urllib.request
+from pathlib import Path
 
 # Host e modelo vêm do AMBIENTE, com o default sendo exatamente o de sempre.
 #
@@ -41,7 +45,26 @@ MODELO_PADRAO = os.environ.get("INEMAIMG_MODEL", "flux2-klein")
 # Fora daqui não há GPU, e aí entra um provedor de API — que NÃO é só outro
 # endereço: muda o corpo do request, o formato da resposta e o que o serviço
 # respeita do que voce pediu. Por isso adaptador, e nao variavel de host.
-PROVEDOR = os.environ.get("IMG_PROVEDOR", "inemaimg").strip().lower()
+def central(nome: str) -> str:
+    """Variavel do ambiente ou do modelos.env (repetida: vale a ultima)."""
+    if nome in os.environ:
+        return os.environ[nome].strip()
+    try:
+        arq = Path(os.environ.get("INEMA_MODELOS_ENV") or Path.home() / ".config/inema/modelos.env")
+        return next((l.split("=", 1)[1].strip() for l in reversed(arq.read_text().splitlines()) if l.startswith(nome + "=")), "")
+    except OSError:
+        return ""
+
+
+FIXO = os.environ.get("IMG_PROVEDOR", "").strip().lower()
+PROVEDOR = FIXO or central("INEMA_IMAGEM_MOTOR").lower() or "inemaimg"
+RESERVA_CMD = Path(os.environ.get("INEMA_IMAGEM_CMD") or Path.home() / "projetos/wifi/scripts/inema-imagem")
+
+PEDIDO_CODEX = ("Use a ferramenta de geração de imagem (image_gen) para criar UMA imagem {orient}, proporção próxima de {w}x{h}. "
+                "Luz neutra, balanço de branco neutro, nunca amarelado. Todo texto que aparecer na imagem em português do Brasil, "
+                "com acentos corretos. Nenhum logotipo, nenhuma marca d'água. Salve o arquivo final exatamente como ./arte.png "
+                "neste diretório e responda só 'ok'.\n\nImagem: {prompt}")
+
 
 def chave(nome: str) -> str:
     """Segredo do ambiente, ou do arquivo em IMG_ENV_PATH — mesmo padrao do
@@ -106,6 +129,34 @@ def via_inemaimg(a, seed: int):
               file=sys.stderr)
         sys.exit(3)
     return bytes_de(b64), f"model {j.get('model_used', a.model)}, seed {seed}"
+
+
+def via_codex(a):
+    """Codex image_gen pela assinatura (o padrao da casa). Falhou: tenta a reserva DEFINIDA no painel; vazia, para."""
+    orient = "vertical" if a.height > a.width else ("horizontal" if a.width > a.height else "quadrada")
+    env = {**os.environ, "PATH": f"{Path.home()}/.npm-global/bin:{os.environ.get('PATH', '')}"}
+    with tempfile.TemporaryDirectory(prefix="gen-imagem-") as d:
+        arte = Path(d) / "arte.png"
+        try:
+            r = subprocess.run(["codex", "exec", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox", "-"],
+                               input=PEDIDO_CODEX.format(orient=orient, w=a.width, h=a.height, prompt=a.prompt), cwd=d, env=env,
+                               capture_output=True, text=True, timeout=int(os.environ.get("GEN_IMAGEM_TIMEOUT", "1500")))
+            erro = (r.stderr or r.stdout)[-200:].strip()
+        except (subprocess.TimeoutExpired, OSError) as e:
+            erro = str(e)[:200]
+        if arte.exists():
+            return arte.read_bytes(), "image_gen, SEM seed"
+        reserva = "" if FIXO else central("INEMA_IMAGEM_RESERVA")
+        if not reserva or not RESERVA_CMD.exists():
+            print(f"ERRO codex: sem imagem ({erro}); nenhuma reserva definida em INEMA_IMAGEM_RESERVA", file=sys.stderr)
+            sys.exit(2)
+        print(f"codex falhou ({erro}); usando a reserva definida: {reserva}", file=sys.stderr)
+        r = subprocess.run([str(RESERVA_CMD), "-o", str(arte), "--formato", "9x16" if a.height > a.width else "16x9"],
+                           input=a.prompt, capture_output=True, text=True)
+        if r.returncode or not arte.exists():
+            print(f"ERRO: a reserva tambem falhou: {(r.stderr or r.stdout).strip()[-300:]}", file=sys.stderr)
+            sys.exit(2)
+        return arte.read_bytes(), f"reserva {reserva}"
 
 
 def via_agnes(a):
@@ -250,8 +301,10 @@ def main():
         png, detalhe = via_inemaimg(a, seed)
     elif PROVEDOR == "agnes":
         png, detalhe = via_agnes(a)
+    elif PROVEDOR == "codex":
+        png, detalhe = via_codex(a)
     else:
-        print(f"ERRO: IMG_PROVEDOR={PROVEDOR} nao implementado. Hoje: inemaimg, agnes.",
+        print(f"ERRO: provedor de imagem {PROVEDOR} nao implementado. Hoje: codex, inemaimg, agnes.",
               file=sys.stderr)
         sys.exit(5)
 

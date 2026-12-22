@@ -1,7 +1,36 @@
 #!/usr/bin/env bash
-# transcribe-groq.sh <audio_in> <json_out>  — word-level via Groq whisper-large-v3-turbo (pt)
+# transcribe-groq.sh <audio_in> <json_out>  — transcrição com tempo por palavra (pt)
+#
+# QUEM transcreve é o painel (card exb, Recursos → INEMA_TRANSCRICAO_MOTOR/_MODELO/_RESERVA no modelos.env), pelo
+# transcrever_v1.py do inemavox (Nei, 22/12/2026: "leva tudo para o painel"). O nome do arquivo ficou por causa de quem chama.
+# Sem inemavox ou sem modelos.env (VPS, caixa Docker), continua o de sempre: Groq com a chave dessa máquina.
 set -euo pipefail
 IN="$1"; OUT="$2"
+
+VOX="${INEMAVOX_DIR:-$HOME/projetos/inemavox}"
+CENTRAL="${INEMA_MODELOS_ENV:-$HOME/.config/inema/modelos.env}"
+if [ -f "$VOX/transcrever_v1.py" ] && [ -f "$CENTRAL" ] && [ ! -e /usr/local/bin/inema-whisper-groq ]; then
+  IN="$(realpath "$IN")"; OUT="$(realpath -m "$OUT")"
+  TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+  MOTOR="$(cd "$VOX" && python3 -c 'from modelo_central import transcricao; print(transcricao()[0][0])')"
+  FILA="$HOME/projetos/wifi/scripts/gpu-fila"; PRE=()
+  if [ "$MOTOR" = whisper-local ] && [ -x "$FILA" ]; then PRE=("$FILA" reel-whisper --); fi
+  if ! (cd "$VOX" && "${PRE[@]}" python3 transcrever_v1.py --in "$IN" --outdir "$TMP/t" --src pt --words) >"$TMP/log" 2>&1; then
+    echo "ERRO: a transcrição falhou (principal e reserva do painel):" >&2
+    grep -F '[error]' "$TMP/log" >&2 || tail -5 "$TMP/log" >&2
+    exit 1
+  fi
+  python3 - "$TMP/t/transcript.json" "$OUT" "$(grep -F '[transcription] motor' "$TMP/log" | tail -1)" <<'PY'
+import json, sys
+segs = json.load(open(sys.argv[1]))
+words = [w for s in segs for w in s.get("words", [])]
+if not words:
+    sys.exit("ERRO: transcrição sem tempo por palavra")
+json.dump({"text": " ".join(s["text"] for s in segs), "words": words, "segments": segs}, open(sys.argv[2], "w"), ensure_ascii=False, indent=2)
+print(f"OK transcript -> {sys.argv[2]} · {len(words)} words · dur~{words[-1]['end']:.1f}s · {sys.argv[3].split('motor ')[-1]}")
+PY
+  exit 0
+fi
 
 # Carrega a GROQ_API_KEY em runtime (nunca imprime).
 #

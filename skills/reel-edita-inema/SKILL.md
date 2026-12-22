@@ -14,7 +14,7 @@ Você monta um **reel 9:16** de 3 faixas (topo: headline/imagem · meio: avatar 
 1. **Se cortar o áudio, o corte é BLOQUEADO e aprovado ANTES de qualquer animação** (as animações sincronizam a timestamps do corte). Renders limpos (HeyGen/explicativo) geralmente não precisam de corte forte.
 2. **Corte por SILENCEDETECT, não por timestamps de Whisper.** Whisper (Groq) só rotula/verifica/sincroniza.
 3. **Nada se entrega sem a COMPORTA DURA (`verify-cut.py` exit 0, quando houve corte) e o REVISOR PASS.**
-4. **Mídia é 100% local:** imagens = `scripts/gen-imagem.py` (inemaimg/flux2-klein) · voz = `scripts/narra.sh` (inemavox, `rachel`) · SFX/música = inemavox/dlp. Nunca fal/agnes.
+4. **Mídia:** imagens = `scripts/gen-imagem.py` (quem o painel escolher em `INEMA_IMAGEM_*`; hoje Codex; falhou sem reserva = para e avisa) · voz = `scripts/narra.sh` (inemavox, `rachel`) · SFX/música = inemavox/dlp. Não chamar gerador por fora do script.
 5. **API keys** (GROQ etc.) sempre em `~/projetos/openpcbotv2/.env` ou `~/projetos/wifi/.env` — carregar em runtime, nunca imprimir.
 6. **Cada ida ao modelo relê o contexto inteiro — então agrupe.** O custo desta
    skill não é o que ela escreve (~0,5% do total): é o contexto relido a cada
