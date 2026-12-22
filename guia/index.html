@@ -95,6 +95,11 @@
   .phase .d span{color:var(--mut);font-size:.92rem}
   footer{padding:46px 0;text-align:center;color:var(--mut);font-size:.9rem}
   .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.78rem;color:var(--mut);margin:0 4px}
+  /* mapa "O que gasta IA" (#custos): no celular cada etapa vira um bloco */
+  #custos .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px} #custos table{width:100%;border-collapse:collapse;font-size:.92rem}
+  #custos th,#custos td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top} #custos tr:last-child td{border-bottom:none}
+  #custos th{font-family:Sora;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amb);background:var(--bg2)} #custos code{overflow-wrap:anywhere}
+  @media(max-width:540px){#custos tr:first-child{display:none} #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)} #custos tr:last-child{border-bottom:none} #custos td{display:block;padding:1px 0;border:0} #custos td:first-child{font-family:Sora;font-weight:700}}
 </style>
 <link href="https://inematds.github.io/inemaccbot/guia/" hreflang="pt-BR" rel="alternate"/><link href="https://inematds.github.io/inemaccbot/guia/en/" hreflang="en" rel="alternate"/><link href="https://inematds.github.io/inemaccbot/guia/es/" hreflang="es" rel="alternate"/></head>
 <body><div class="inema-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="./" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#1a1206;background:#E2A23B">PT</a><a href="en/" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">EN</a><a href="es/" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">ES</a></div>
@@ -166,6 +171,36 @@
 <div class="card"><h3>Boot em ordem</h3><p>Migrations → raiz de mídia → recuperação de leases vencidos → só então workers e bot. É essa ordem que torna o processo recuperável de uma queda.</p></div>
 </div>
 </div></section>
+<section id="custos"><div class="wrap">
+  <span class="chip">O que gasta IA</span>
+  <h2>Onde entra IA, onde é só programa e onde tem API</h2>
+  <p class="sub">O bot usa a IA pelo login do Claude Code ou do Codex, sem chamar API de modelo de texto. Mas alguns comandos usam APIs pagas por uso; a tabela mostra quais.</p>
+  <div class="grid g3">
+    <div class="card"><h3>🧠 IA por assinatura</h3><p>Entende o texto livre, responde perguntas e faz os trabalhos que pedem decisão, como o roteiro. Gasta cota, o limite de uso que já vem no seu plano.</p></div>
+    <div class="card"><h3>⚙️ Programa na sua máquina</h3><p>Recebe comandos, organiza a fila, espera sua aprovação, chama os scripts de cada projeto e entrega o arquivo. Nada disso gasta cota.</p></div>
+    <div class="card"><h3>🔌 API de serviço</h3><p>Telegram leva e traz mensagens. HeyGen consulta e baixa o avatar. São pagas por uso: gerar pela API do HeyGen, Groq, OpenRouter e a música do kie.ai.</p></div>
+  </div>
+  <div class="tw" style="margin-top:26px"><table>
+    <tr><th>Etapa</th><th>Quem faz</th><th>O que gasta</th><th>Onde se troca o modelo</th></tr>
+    <tr><td>Comando no Telegram, fila e aprovação</td><td>⚙️ Programa e 🔌 API do Telegram</td><td class="mut">nada de IA</td><td>não usa modelo</td></tr>
+    <tr><td>Mensagem em texto livre ou pergunta</td><td>🧠 Claude; Codex se você escolher</td><td class="mut">cota da assinatura; uma pergunta usa duas chamadas</td><td><code>MOTOR_PADRAO</code> escolhe o motor e <code>MODELO_PADRAO</code> o nível. Sem mexer: <code>INEMA_CLAUDE_EXECUTOR</code>; no Codex, <code>INEMA_CODEX_EXECUTOR</code></td></tr>
+    <tr><td>Comandos feitos por agente (transcrever, dublar, curso, reel e outros)</td><td>🧠 Claude; Codex se você escolher</td><td class="mut">cota da assinatura, mais o que a ferramenta chamada gastar</td><td><code>perfil</code> de cada comando no <code>config/skills.json</code>, hoje <code>INEMA_CLAUDE_EXECUTOR</code> ou <code>INEMA_CODEX_EXECUTOR</code>. Só naquele pedido: <code>| modelo=</code></td></tr>
+    <tr><td>Roteiro dos fluxos de vídeo (r7ex, rtex, explicavideo e outros)</td><td>🧠 Claude; Codex se você escolher</td><td class="mut">cota da assinatura</td><td><code>perfil</code> da fase no <code>flow.json</code> de cada projeto. Em r7ex, rtex, rtexjp e explicavideo: <code>INEMA_CLAUDE_TOPO</code> ou <code>INEMA_CODEX_TOPO</code>. No promoavatar o apelido está fixo no arquivo</td></tr>
+    <tr><td>Avatar do promoavatar (opcional)</td><td>🧠 HeyGen cria; 🔌 API baixa</td><td class="mut">créditos da assinatura em <code>| estudio</code> e <code>| creditos</code>; <b>paga por uso</b> em <code>| api</code></td><td>sem modelo de texto; a forma de criar vem do pedido</td></tr>
+    <tr><td>Avatar criado por um agente no navegador (opcional)</td><td>🧠 Claude com Chrome</td><td class="mut">cota da assinatura e créditos do HeyGen</td><td><code>MODELO_PADRAO</code>; sem ele, <code>INEMA_CLAUDE_EXECUTOR</code>. Sempre Claude, mesmo com outro motor padrão</td></tr>
+    <tr><td>Montagem e scripts dos outros projetos</td><td>⚙️ O bot só dispara e espera; quem decide é cada projeto</td><td class="mut">no bot, nada; o projeto chamado pode gastar cota ou API paga</td><td>no bot, não usa modelo. A escolha fica na configuração de cada projeto</td></tr>
+    <tr><td>Análise de vídeo (comando analisevideo)</td><td>🔌 API do Gemini; reserva OpenRouter</td><td class="mut">cota da chave do Gemini; a reserva é <b>paga por uso</b></td><td>no projeto analisevideo: <code>GEMINI_MODEL</code>; na reserva, <code>OPENROUTER_VIDEO_MODEL</code></td></tr>
+    <tr><td>Corte de vídeo longo (comando otimizevideo)</td><td>🔌 API da Groq transcreve; API do OpenRouter dá nota aos trechos</td><td class="mut">as duas são <b>pagas por uso</b>, com chave própria</td><td>no <code>config.yaml</code> do otimizevideo: <code>transcricao</code> e <code>pontuacao</code> escolhem o serviço, e <code>modelos</code>, o modelo da nota</td></tr>
+    <tr><td>Música do clipe (comando musicavideo)</td><td>🔌 API do kie.ai</td><td class="mut"><b>paga por uso</b>, a cada geração, que traz duas versões da música</td><td>no plano do clipe, no campo <code>motor</code> da música</td></tr>
+    <tr><td>Fala em texto nos reels (promoavatar, promoavatar3 e comandos reel, reelpromo e reelinematds)</td><td>🔌 API da Groq</td><td class="mut"><b>paga por uso</b>, com chave própria</td><td>modelo fixo no código de cada projeto</td></tr>
+    <tr><td>Imagem e filme animado (comandos imagem e historia; capa e clipe do musicavideo)</td><td>🧠 Claude ou Codex prepara; 🔌 API da Agnes gera</td><td class="mut">cota da assinatura; o projeto registra custo zero na Agnes, que pede chave própria</td><td>fixo no código em imagem e historia; no musicavideo, o motor de cada parte</td></tr>
+    <tr><td>Transcrição no comando transcrever</td><td>⚙️ Whisper local, do projeto inemavox</td><td class="mut">tempo da sua máquina; o agente que chama o Whisper gasta cota</td><td>fixo no texto do pedido, em <code>prompts/transcrever.md</code>; não segue <code>INEMA_TRANSCRICAO_MODELO</code></td></tr>
+    <tr><td>Versão Docker, sem placa de vídeo (opcional)</td><td>🧠 Codex nos agentes; 🔌 Groq na transcrição</td><td class="mut">cota do Codex; a Groq é API por uso, com chave própria</td><td>agentes: <code>INEMA_CODEX_EXECUTOR</code> ou <code>INEMA_CODEX_TOPO</code>, conforme o nível; Groq: <code>WHISPER_GROQ_MODELO</code>, e <code>WHISPER_GROQ=0</code> desliga. A narração opcional segue <code>VOZ_ATIVA</code> e <code>VOZ_MOTORES</code>, e pode usar API com chave</td></tr>
+    <tr><td>Entrega do resultado</td><td>⚙️ Programa e 🔌 API do Telegram</td><td class="mut">nada de IA</td><td>não usa modelo</td></tr>
+  </table></div>
+  <p class="mut" style="margin-top:16px">Os nomes que começam com <code>INEMA_</code> ficam em <code>~/.config/inema/modelos.env</code>; <code>MOTOR_PADRAO</code> e <code>MODELO_PADRAO</code>, no <code>.env</code> do bot; os do Docker, no <code>.env</code> de <code>deploy/docker</code>. O <code>perfil</code> fica no <code>config/skills.json</code> (comandos) ou no <code>flow.json</code> de cada projeto (fluxos). Estão fixos em arquivo o modelo do Whisper no <code>prompts/transcrever.md</code> e o apelido do promoavatar no <code>flow.json</code> dele. Os comandos chamam outros projetos, que podem mudar de serviço: esta tabela é de 22/12/2026.</p>
+</div></section>
+
 <section id="pre"><div class="wrap">
 <span class="chip">Pré-requisitos</span>
 <h2>O que precisa estar no lugar</h2>
