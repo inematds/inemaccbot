@@ -12,7 +12,8 @@ este documento.
 O que fazer, de forma AUTÔNOMA (sem pedir confirmação e sem qualquer interação):
 
 1. A partir de `~/projetos/inemavox`, rode:
-   `python3 transcrever_v1.py --in "<entrada>" --outdir <diretório temporário> --asr whisper --whisper-model large-v3`
+   `python3 transcrever_v1.py --in "<entrada>" --outdir <diretório temporário>`
+   Quem transcreve (motor, modelo e reserva) vem de `INEMA_TRANSCRICAO_*`: não acrescente opção de modelo.
    Esse script não aceita caminho de saída único: ele grava `<outdir>/transcript.txt`
    e `<outdir>/transcript.srt`.
 2. Copie o `transcript.txt` para EXATAMENTE este caminho: {{saida}}
