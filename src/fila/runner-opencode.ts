@@ -58,6 +58,7 @@ export function argumentosOpencode(
 
 export class OpencodeRunner extends ClaudeRunner {
   nome = 'opencode';
+  protected conta = 'opencode';   // usa os provedores dele: ambiente intacto
   /** Binário por CAMINHO, não pelo PATH — ver o comentário do `CodexRunner`. */
   constructor(binario?: string) {
     super({ binario: binario ?? 'opencode', montarArgs: (ctx) => argumentosOpencode(ctx) });

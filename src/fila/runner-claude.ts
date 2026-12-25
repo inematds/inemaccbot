@@ -2,6 +2,7 @@
 // Trocar de motor = escrever outro arquivo como este e registrá-lo em RUNNERS.
 import { execFileSync, spawn } from 'node:child_process';
 
+import { ambienteAssinatura } from './ambiente-assinatura.js';
 import { ehNivel, nivel } from '../modelos.js';
 import { RUNNERS, type ContextoExecucao, type Execucao, type PerfilEfetivo, type Runner } from './runner.js';
 
@@ -93,6 +94,8 @@ export interface OpcoesClaudeRunner {
 
 export class ClaudeRunner implements Runner {
   nome = 'claude';
+  /** Assinatura cujo ambiente é limpo antes de abrir (chave de API nunca vence a assinatura). */
+  protected conta = 'claude';
   private readonly binario: string;
   private readonly montarArgs: (ctx: ContextoExecucao) => string[];
   private readonly limiteSaida: number;
@@ -120,7 +123,7 @@ export class ClaudeRunner implements Runner {
       cwd: ctx.cwd,
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, ...ctx.vars },
+      env: ambienteAssinatura(this.conta, { ...process.env, ...ctx.vars }),
     });
 
     let cancelado = false;
@@ -167,8 +170,9 @@ export class ClaudeRunner implements Runner {
         }
         if (cancelado) return reject(new Error('execução cancelada'));
         if (code === 0) return resolve(stdout.texto.trim());
-        const cauda = stderr.texto.trim().slice(0, 500);
-        reject(new Error(`${this.binario} saiu com código ${code}: ${cauda}`));
+        const cauda = stderr.texto.trim().slice(-500);   // o fim: o começo é ruído de abertura
+        // `saida`: a recusa de cota do Claude vem no STDOUT (ver runner-cota.ts); não entra na mensagem.
+        reject(Object.assign(new Error(`${this.binario} saiu com código ${code}: ${cauda}`), { saida: stdout.texto }));
       });
     });
     // Marca a promessa como observada desde o nascimento: ela pode rejeitar (via `close`)

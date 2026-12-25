@@ -48,6 +48,11 @@ export interface WorkerOpts {
    * job — sem que `fila/` conheça `fluxos/`.
    */
   aoAckar?: GanchoTransacional;
+  /**
+   * Recusa que não é falha do trabalho (conta sem cota): devolve quando tentar de novo e o motivo, que fica na coluna
+   * `erro` enquanto espera. `undefined` = falha normal. Quem conhece cota é o `index.ts`; a fila não.
+   */
+  adiar?: (job: Job, erro: Error) => { emSegundos: number; motivo: string } | undefined;
   /** Espera entre checagens de uma tarefa de poll (`aindaNao`). */
   intervaloPollSegundos?: number;
   /**
@@ -202,6 +207,14 @@ export class Worker {
         this.ativos.delete(job.id);
         this.abortados.delete(job.id);
         return true;
+      }
+      if (!this.abortados.has(job.id)) {
+        let espera: { emSegundos: number; motivo: string } | undefined;
+        try { espera = this.opts.adiar?.(job, e as Error); } catch (x) { log(`[job ${job.id}] adiar falhou: ${(x as Error).message}`); }
+        if (espera && this.fila.reagendar(job.id, espera.emSegundos, this.opts.dono, espera.motivo)) {
+          log(`[job ${job.id}] adiado ${espera.emSegundos}s: ${espera.motivo}`);
+          return true;   // o `finally` limpa `ativos`; não é término, não notifica
+        }
       }
       // `abortar()` já fechou este job; falhar de novo aqui seria uma corrida
       // decidida por ordem de microtask (ver `abortados`).

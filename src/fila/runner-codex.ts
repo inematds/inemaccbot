@@ -107,6 +107,7 @@ export function argumentosCodex(
 
 export class CodexRunner extends ClaudeRunner {
   nome = 'codex';
+  protected conta = 'codex';
   /**
    * O binário vem por CAMINHO, como o do `claude` — e pelo mesmo motivo: o
    * serviço systemd roda com PATH mínimo, e o `codex` instalado por npm global

@@ -27,8 +27,11 @@ import { aplicarMigrations } from './db/migrations.js';
 import { CONCORRENCIAS, FILAS } from './fila/filas.js';
 import { FilaSqlite } from './fila/store.js';
 import { RUNNERS } from './fila/runner.js';
+import { comCota } from './fila/runner-cota.js';
+import { AVISO_RETOMADA, criarAdiarPorCota, PAROU_NO_MEIO } from './fila/espera-cota.js';
+import { pedidoDoV3 } from './dominio/origem-v3.js';
 import { ClaudeRunner } from './fila/runner-claude.js'; // o import também registra RUNNERS.claude (sobrescrito no boot com CLAUDE_BIN)
-import './fila/runner-chrome.js'; // idem: RUNNERS.chrome (fase de navegador)
+import { runnerChrome } from './fila/runner-chrome.js'; // idem: RUNNERS.chrome (fase de navegador)
 import { CodexRunner } from './fila/runner-codex.js'; // motor alternativo — docs/motor-codex.md
 import { OpencodeRunner } from './fila/runner-opencode.js'; // motor alternativo — docs/motor-opencode.md
 import { criarTarefas as criarTarefasPadrao } from './fila/tarefas/index.js';
@@ -161,7 +164,9 @@ export function criarServico(cfg: Config, deps: DepsServico): Servico {
   if (!existsSync(cfg.claudeBin)) {
     throw new Error(`CLAUDE_BIN não existe: ${cfg.claudeBin}`);
   }
-  RUNNERS.claude = new ClaudeRunner(cfg.claudeBin);
+  // `comCota`: conta sem cota não abre o programa, e a recusa trava para todos os sistemas da máquina.
+  RUNNERS.claude = comCota(new ClaudeRunner(cfg.claudeBin), 'claude');
+  RUNNERS.chrome = comCota(runnerChrome, 'claude');
 
   // Motores ALTERNATIVOS (`| motor=codex`, `| motor=opencode`).
   //
@@ -174,7 +179,7 @@ export function criarServico(cfg: Config, deps: DepsServico): Servico {
   // A exceção é o motor PADRÃO: se `MOTOR_PADRAO` aponta para um binário que não
   // existe, TODO job de agente falharia — isso é erro de boot, igual ao do
   // `CLAUDE_BIN`, e cai aqui com o caminho na mensagem.
-  RUNNERS.codex = new CodexRunner(cfg.codexBin);
+  RUNNERS.codex = comCota(new CodexRunner(cfg.codexBin), 'codex');
   RUNNERS.opencode = new OpencodeRunner(cfg.opencodeBin);
   for (const [motor, bin] of [['codex', cfg.codexBin], ['opencode', cfg.opencodeBin]] as const) {
     if (existsSync(bin)) continue;
@@ -437,6 +442,21 @@ export function criarServico(cfg: Config, deps: DepsServico): Servico {
       },
     });
 
+    // Fase que parou no meio por cota: a próxima execução confere o que já saiu antes de repetir.
+    const promptDeComRetomada: typeof promptDe = async (job) => {
+      const ctx = await promptDe(job);
+      return job.erro?.includes(PAROU_NO_MEIO) ? { ...ctx, prompt: AVISO_RETOMADA + ctx.prompt } : ctx;
+    };
+    const adiar = criarAdiarPorCota({
+      agora: deps.agora,
+      avisar: (job, texto) => {
+        const idFluxo = /^[^#/]+#(\d+)/.exec(job.flow_ref ?? '')?.[1];
+        const f = idFluxo ? db!.prepare('SELECT assunto FROM fluxos WHERE id = ?').get(Number(idFluxo)) as { assunto: string } | undefined : undefined;
+        eventosDeFluxo.push({ chatId: job.chat_id ?? 0, texto, ...(f && pedidoDoV3(f.assunto) ? { origemV3: true } : {}) });
+        void soltarFluxo();
+      },
+    });
+
     // 3. + 4. recuperação ANTES de qualquer `passo()`, e logada — é a única
     //    evidência de que houve queda.
     const r = fila.recuperarLeasesVencidos();
@@ -569,8 +589,9 @@ export function criarServico(cfg: Config, deps: DepsServico): Servico {
           leaseSegundos,
           tarefas,
           runners: RUNNERS,
-          promptDe,
+          promptDe: promptDeComRetomada,
           log: deps.log,
+          adiar,
           aoTerminar: notificar ?? undefined,
           redigir,
           // Evidência de falha de contrato: `state/saidas/<job>-t<n>.log`.

@@ -4,6 +4,7 @@
 | 2026-11-21 | Os exemplos de código do guia alargavam a página no celular | Permitir que as colunas encolham e manter a rolagem das linhas longas dentro do bloco de código | prompt |
 | 2026-11-20 | falha do EV#187 (QA reprovou, pedido nascido no v3) foi só ao chat do inemaccbot e ao painel; o v3, de onde veio o pedido, não soube | `avisar` do fluxo marca pedido com origem do v3 no texto e o dreno espelha pelo `avisa-v3.sh`/`envia-v3-arquivo.sh` (0.29.12) | infra |
 | 2026-11-20 | Submissão local EV187 usou relógio em milissegundos e job aguardou no futuro | Normalizar apenas timestamps do fluxo recém-criado para segundos e usar relógio do runtime | infra |
+| 2026-12-24 | fase de agente falhava quando a conta ficava sem cota e precisava de /refazer à mão | recusa de cota adia o job e usa a trava comum (0.40.17) | infra |
 # Falhas
 
 Uma linha por falha real. Mais recente no topo. O detalhe longo vira arquivo

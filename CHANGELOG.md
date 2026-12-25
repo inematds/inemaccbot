@@ -8,6 +8,15 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.40.17 — 24/12/2026
+- **Conta sem cota: o trabalho espera em vez de falhar** (Nei, 24/12: "o inemaccbot também espera a cota"). Vale para fase
+  e skill rodadas pelo Claude ou Codex, e para script de domínio que pare na trava comum ("claude sem cota (até …)").
+  Um aviso só por parada; reconfere a cada 30 min ou 1 min depois do horário de volta; desiste em 8 dias. `/cancelar` tira.
+- Mesma trava de cota do v3, dos robôs e do exb: recusa vista por um vale para todos.
+- Fase que parou no meio volta com a ordem de conferir o que já saiu antes de repetir.
+- Claude e Codex abrem sem chave de API no ambiente, e a conta do Codex é lida na hora da chamada.
+- Erro de motor mostra o fim da saída de erro, não o começo.
+
 ## 0.39.17 — 13/12/2026
 - Cópia da skill `reel-edita-inema` em `skills/`, para quem clona o repo. O comando `reel:` continua lendo
   `~/.claude/skills/reel-edita-inema`; numa máquina nova, copie `skills/reel-edita-inema` para lá.

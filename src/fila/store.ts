@@ -298,14 +298,15 @@ export class FilaSqlite {
    * Devolve o job à fila para nova checagem em `emSegundos` SEM gastar tentativa
    * — é o mecanismo de poll das fases com `espera` (spec §3.2).
    */
-  reagendar(id: number, emSegundos: number, dono: string): boolean {
+  reagendar(id: number, emSegundos: number, dono: string, motivo?: string): boolean {
     const r = this.db
       .prepare(
         `UPDATE jobs SET status = 'queued', lease_ate = NULL, lease_owner = NULL,
-                         disponivel_em = ?
+                         disponivel_em = ?, erro = COALESCE(?, erro),
+                         iniciado_em = CASE WHEN ? IS NULL THEN iniciado_em ELSE NULL END
           WHERE id = ? AND status = 'running' AND lease_owner = ?`,
       )
-      .run(this.agora() + emSegundos, id, dono);
+      .run(this.agora() + emSegundos, motivo ?? null, motivo ?? null, id, dono);
     return r.changes === 1;
   }
 

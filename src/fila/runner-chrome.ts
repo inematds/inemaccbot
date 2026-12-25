@@ -127,4 +127,5 @@ class ChromeRunner extends ClaudeRunner {
   }
 }
 
-RUNNERS.chrome = new ChromeRunner({ montarArgs: argumentosChrome });
+export const runnerChrome = new ChromeRunner({ montarArgs: argumentosChrome });
+RUNNERS.chrome = runnerChrome;
