@@ -1,3 +1,4 @@
+// 30/12/2026: a FALHA desses pedidos segue INEMA_ERRO_BOT (hoje v2); quem decide é o avisa-v3.sh. Aprovação e dúvida seguem no v3.
 // Aviso de fluxo cujo pedido NASCEU no v3 volta para o v3 (Nei, 20/11/2026:
 // "este tipo de erro não tem que aparecer no painel, tem que ir para a fonte,
 // que é o v3"). Aprovação, dúvida e falha de pedido do v3 são respondidas lá.
