@@ -36,6 +36,12 @@
     "exemplo": "/rtexjp e se a China fechar a torneira da IA grátis, no lives1"
   },
   {
+    "command": "rttx",
+    "repo": "rttx",
+    "descricao": "Tema ou fala → vídeo curto rttx 9:16 (abertura tipo thumb, avatar do Nei em cima, cena com manchete): ficha + checar, imagens, avatar no HeyGen, montagem, revisor e fila do canal. Sem /aprovar: o comando já é o OK.",
+    "exemplo": "/rttx tem gente entregando relatório da IA sem ler, no lives12"
+  },
+  {
     "command": "explicavideo",
     "repo": "explicavideos",
     "descricao": "Assunto → explicavideo com o avatar do Nei (16:9, 9:16 ou os dois): roteiro, avatar no HeyGen, visual v2, render e publicação no canal. Sem /aprovar: o comando já é o OK (| portao para aprovar antes).",

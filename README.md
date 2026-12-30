@@ -122,6 +122,7 @@ git clone https://github.com/inematds/musicavideo.git
 git clone https://github.com/inematds/r7ex.git
 git clone https://github.com/inematds/rtex.git
 git clone https://github.com/inematds/rtexjp.git
+git clone https://github.com/inematds/rttx.git
 git clone https://github.com/inematds/explicavideos.git
 ```
 
@@ -516,6 +517,8 @@ opinião, avatar real do Nei) pelo repo `rtex`. Roteiro + checar + crítico → 
 **`/rtexjp <tema>`** (0.26.12): reel ilustrado azul-marinho pelo repo `rtexjp`, tudo local
 (voz do Nei no chatterbox, avatar desenhado, sem HeyGen). Roteiro + print da prova + checar →
 produção do rtexjp (voz, render, QA de beleza, revisor) → fila do canal.
+
+**`/rttx <tema ou fala>`** (0.41.17): vídeo curto com abertura tipo thumb e o avatar do Nei em cima, pelo repo `rttx`; publica direto na fila do canal, sem `/aprovar`.
 
 **`/explicavideo <assunto>`** (0.25.11): explicavideo com o avatar do Nei, 16:9, 9:16
 ou os dois, sem portão humano. Ficha → avatar no HeyGen → visual v2 → render e

@@ -8,6 +8,12 @@ cópia do número.
 Começou em 2026-08-13, com o repo já em produção: o histórico anterior está no
 `git log`, não aqui.
 
+## 0.41.17 — 30/12/2026
+- **Entra o `/rttx`** (`RTX#`, repo `rttx`): tema ou fala vira vídeo curto com abertura tipo thumb e o avatar do Nei em
+  cima. Publica direto na fila do canal, sem `/aprovar`, como o `/r7ex` (Nei, 30/12/2026: "publica direto como o
+  /r7ex"). Nada mudou no código do bot: só o catálogo (`config/fluxos.json`). Fases, prompt, `HELP.md` e a produção
+  (timer `rttx-producao`) moram no repo `rttx`.
+
 ## 0.40.17 — 24/12/2026
 - **Conta sem cota: o trabalho espera em vez de falhar** (Nei, 24/12: "o inemaccbot também espera a cota"). Vale para fase
   e skill rodadas pelo Claude ou Codex, e para script de domínio que pare na trava comum ("claude sem cota (até …)").

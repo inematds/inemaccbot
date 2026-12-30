@@ -15,6 +15,7 @@ Estado em 05/11/2026 (inemaccbot 0.26.12).
 | `/r7ex` | `RX#` | [r7ex](https://github.com/inematds/r7ex) | ficha → producao | não; `\| portao` liga |
 | `/rtex` | `RT#` | [rtex](https://github.com/inematds/rtex) | ficha → producao | não; `\| portao` liga |
 | `/rtexjp` | `RJ#` | [rtexjp](https://github.com/inematds/rtexjp) | ficha → producao | não; `\| portao` liga |
+| `/rttx` | `RTX#` | [rttx](https://github.com/inematds/rttx) | ficha → producao | não; `\| portao` liga |
 | `/explicavideo` | `EV#` | [explicavideos](https://github.com/inematds/explicavideos) | ficha → avatar → visual → entrega | não; `\| portao` liga |
 
 Em todos: `| sombra` mostra o plano sem enfileirar nada, `/status <ref>` acompanha,
@@ -85,6 +86,18 @@ desenhado, desenhos no flux2-klein, sem HeyGen.
 
 ```
 /rtexjp e se a China fechar a torneira da IA grátis, no lives1
+```
+
+## rttx (`RTX#`, 0.41.17)
+
+Tema ou fala solta vira vídeo curto com abertura tipo thumb, o avatar do Nei em cima e a cena com manchete embaixo.
+
+1. **ficha** (agente): fala, gancho, cenas, manchetes, `checar`; grava o pedido como autorização.
+2. **producao** (função): timer `rttx-producao` no repo gera as imagens, manda o avatar ao estúdio HeyGen, monta, passa no
+   revisor, manda ao v3 e põe na fila do canal; `esperar.py` só acompanha.
+
+```
+/rttx tem gente entregando relatório da IA sem ler, no lives12
 ```
 
 ## explicavideo (`EV#`, 0.25.11)
